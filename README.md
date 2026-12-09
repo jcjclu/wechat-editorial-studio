@@ -1,6 +1,6 @@
 # WeChat Editorial Studio
 
-**[Download the offline trial ZIP · 下载离线试用包](https://github.com/gacylu3-web/wechat-editorial-studio/releases/download/T0.6-preview.21/WES_T06_Preview21_Offline_Trial_2026-12-09.zip)** (T0.6-preview.21)
+**[Download the offline trial ZIP · 下载离线试用包](https://github.com/jcjclu/wechat-editorial-studio/releases/download/T0.6-preview.21/WES_T06_Preview21_Offline_Trial_2026-12-09.zip)** (T0.6-preview.21)
 
 Unzip the download and open `studio-template-p0-dev.html` in Chrome. 解压后用 Chrome 打开该文件即可试用。
 
