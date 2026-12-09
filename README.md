@@ -1,5 +1,9 @@
 # WeChat Editorial Studio
 
+**[Download the offline trial ZIP · 下载离线试用包](https://github.com/gacylu3-web/wechat-editorial-studio/releases/download/T0.6-preview.21/WES_T06_Preview21_Offline_Trial_2026-12-09.zip)** (T0.6-preview.21)
+
+Unzip the download and open `studio-template-p0-dev.html` in Chrome. 解压后用 Chrome 打开该文件即可试用。
+
 WeChat Editorial Studio is an offline editor for preparing WeChat Official Account articles. It supports article templates, paragraph styles, Source Lock, image placement, local reading previews, publication checks, and a Post ZIP for handoff. The interface supports Simplified Chinese, English, and French.
 
 ## Build and run
