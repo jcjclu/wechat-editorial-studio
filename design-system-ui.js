@@ -40,12 +40,12 @@
   'Je m’appelle Jc et je crée des outils simples et réutilisables pour éditer des contenus et mieux exploiter les données.'
  )));
  // Add only public destinations the author has chosen.
- const authorLinks={feedback:'mailto:gacylu3@gmail.com',coffee:'https://ko-fi.com/jcjclu',homepage:''};
+ const authorLinks={feedback:'mailto:gacylu3@gmail.com',coffee:'https://ko-fi.com/jcjclu',homepage:'https://github.com/jcjclu'};
  const linksList=make('dl','wes-author-links');author.append(linksList);
  for(const [key,names] of [
   ['feedback',['反馈与联系','Feedback and contact','Avis et contact']],
   ['coffee',['请我喝咖啡','Buy me a coffee','M’offrir un café']],
-  ['homepage',['作者主页','Author homepage','Site de l’auteur']],
+  ['homepage',['GitHub 主页','GitHub profile','Profil GitHub']],
  ]){
   const row=make('div','wes-author-link');row.id='wesAuthor-'+key;
   const label=localized(make('dt'),()=>tr(...names)),value=make('dd');
