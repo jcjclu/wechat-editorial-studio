@@ -25,7 +25,7 @@ Use the local phone preview to review layout. For publication, paste into the We
 
 ## Feedback and support
 
-Open **Settings → About the author** for the feedback email and the optional Ko-fi link.
+Open **Settings → About the author** for the feedback email, the optional Ko-fi link, and the author’s GitHub profile.
 
 ## 中文快速开始
 
