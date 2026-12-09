@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const version = 'T0.6-preview.21';
+const version = 'T0.6-preview.22';
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const joinSources = names => names.map(read).join('\n');
 const scriptsAtMarkers = [
