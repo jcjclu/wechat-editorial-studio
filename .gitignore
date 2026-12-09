@@ -1,0 +1,12 @@
+/studio-template-p0-dev.html
+/node_modules/
+/.venv/
+/.test-downloads/
+/.env
+/.env.*
+/backups/
+/evidence/
+__pycache__/
+*.log
+*.zip
+*-results.json
