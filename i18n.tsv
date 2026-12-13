@@ -76,14 +76,10 @@ GPT 导入	GPT Import
 常规文章	Standard article
 企业 PR	Corporate PR
 第三方审批 PR · 原文锁定	Third-party approved PR · Source lock
-计划加入合集（需核实）	Planned collection (verify in WeChat)
-恢复智能建议	Use suggested values
-无需合集	No collection needed
 重置检查	Reset checks
 导出 QA 报告	Export QA report
 复制交付信息	Copy handoff details
 复制已核对正文	Copy reviewed article
-检查仅在当前会话有效；正文、摘要、样式、合集、内容类型改变或切换草稿时失效。64 / 120 为参考字符上限，以微信编辑器为准。不会自动添加合集、登录或发布。	Checks apply to this session only. Changes to text, styles, collection, content type or draft reset them. 64 / 120 are reference character limits; verify in WeChat. No automatic collection assignment, login or publication.
 图片工作台	Visual Asset Manager
 按当前草稿管理素材，使用独立本地数据库自动保存；不自动插入正文或发布。草稿、模板与素材仍分别备份。	Manage assets per draft in a local database. No automatic insertion or publishing. Back up drafts, templates and assets separately.
 素材库与排序	Asset library & order
@@ -171,7 +167,6 @@ GPT 一键导入	Import from GPT
 添加段后分隔线	Add divider after paragraph
 移除段后分隔线	Remove divider after paragraph
 复制选中段落富文本	Copy selected paragraph as rich text
-输入合集名称或确认无需合集	Enter collection name or choose no collection
 拖动调整左侧栏宽度；方向键微调，双击恢复	Drag to resize left panel; arrow keys to adjust, double-click to reset
 拖动调整右侧栏宽度；方向键微调，双击恢复	Drag to resize right panel; arrow keys to adjust, double-click to reset
 将已删除或迁移的草稿素材移到当前草稿	Move assets from deleted or migrated drafts to this draft
@@ -238,6 +233,7 @@ GPT 文案已导入为独立草稿。请核对标题、摘要及正文；未批�
 当前段落有尚未应用的文字。放弃这部分修改并继续？取消后可点击「应用文字」。	This paragraph has unapplied edits. Discard and continue? Cancel to apply the text first.
 本地存储不可用	Local storage unavailable
 等待自动保存…	Waiting for autosave…
+当前草稿已保存	Current draft saved
 草稿库已达 100 篇，请备份后清理	Draft limit of 100 reached. Back up and clean up the library.
 当前草稿尚未写入本地存储。继续会保留在当前页面内存中，但关闭页面可能丢失。是否继续？建议先备份。	This draft is not saved locally. Continue in memory? Closing the page may lose it. Back up first.
 草稿名称	Draft name
@@ -268,10 +264,6 @@ GPT 文案已导入为独立草稿。请核对标题、摘要及正文；未批�
 已确认图片、Logo、肖像及其他素材使用权限（或无素材）	Image, logo, portrait and other asset rights checked (or no assets)
 已核对外链、二维码及平台使用要求（或无链接）	External links, QR codes and platform requirements checked (or no links)
 已在微信手机端预览本版本	This version previewed in WeChat on mobile
-已在微信核对合集，并完成添加或确认无需合集	Collection verified and assigned in WeChat, or none required
-标题或摘要包含线上活动关键词	Title or summary contains online event keywords
-标题或摘要包含合作公告关键词	Title or summary contains partnership keywords
-未识别适用合集，请人工选择	No matching collection detected; choose manually
 缺少标题	Missing title
 缺少正文	Missing body
 标题超过本工具参考上限 64 字符	Title exceeds the reference limit of 64 characters
@@ -282,7 +274,6 @@ GPT 文案已导入为独立草稿。请核对标题、摘要及正文；未批�
 需第三方审批的 PR 尚未锁定标题与正文	Third-party PR title and body are not locked
 富文本序列化与原文不一致	Rich-text output differs from source
 存在未应用的段落文字修改	Unapplied paragraph edits remain
-合集尚未明确：请选择合集或确认无需合集	Choose a collection or confirm none is needed
 检测到链接或二维码相关文字：需人工检查，不代表通过平台审核	Link or QR code detected. Manual review required; this is not platform approval.
 Source Lock 仅验证本地快照，不证明原文已获批准；摘要也已锁定	Source Lock checks a local snapshot only, not approval. Summary is also locked.
 Source Lock 仅验证本地快照，不证明原文已获批准；旧版快照未锁定摘要	Source Lock checks a local snapshot only, not approval. The older snapshot excludes the summary.
@@ -486,7 +477,6 @@ HEX 色号	HEX color
 清除选区格式保留段落继承样式。	Clearing selection formatting preserves inherited paragraph styles.
 拖动图片调整位置 · 文字可直接编辑	Drag images to reposition · Edit text directly
 更多	More
-文章与合集	Article & collection
 人工确认	Manual confirmation
 复制前快速核对文章。本地检查不代表批准或发布。	Review the article before copying. Local checks do not constitute approval or publication.
 关闭检查	Close review
@@ -587,8 +577,5 @@ HTML 格式策略	HTML formatting strategy
 本段行距	Paragraph line height
 相邻图片及色块无缝衔接	Join adjacent images and color blocks
 
-品牌配置	Brand profile
-通用模式：请人工确定内容类型及合集	Generic profile: choose content type and collection manually
 导出前检查通过即可复制；微信发布前检查在转移后完成。本地检查不代表批准或发布。	Copy after pre-export checks; complete pre-publish checks after transfer. Local checks do not constitute approval or publication.
-检查仅在当前会话有效；文字、样式、图片或配置变更会重置相关检查。合集变更重置发布前确认。64 / 120 为参考字符上限，以微信编辑器为准。不会自动添加合集、登录或发布。	Checks are session-only. Text, style, image or profile changes reset relevant checks. Collection changes reset pre-publish checks. 64 / 120 are reference character limits. No automatic collection changes, login or publication.
 已更新插图位置，可撤销。	Image placement updated. Undo available.

@@ -14,7 +14,7 @@
  try{if(WESScope.storage.getItem(key)==='focus')preferred='focus'}catch{}
 
  const panel=document.createElement('section');
- panel.className='wes-editor-style-panel';
+ panel.className='wes-settings-card';
  panel.dataset.wesLiteral='';
  function label(tag,words){
   const node=document.createElement(tag);
@@ -25,9 +25,9 @@
  const heading=label('h4',['界面风格','Interface style','Style de l’interface']);
  heading.id='wesEditorStyleHeading';
  const help=label('p',[
-   '简约风格以黑白灰为主，互动时显示操作颜色。亮暗模式可独立选择。',
-   'Minimal uses a grayscale palette with color for interaction. Set light or dark separately.',
-   'Le style épuré utilise des gris et réserve les couleurs aux interactions. Le mode clair ou sombre se règle séparément.',
+   '经典风格显示主题色调。简约风格保留所选深浅模式，用灰阶突出内容。',
+   'Classic shows the theme colors. Minimal keeps the selected light or dark mode and uses grayscale.',
+   'Le style classique affiche les couleurs du thème. Le style épuré conserve le mode clair ou sombre en niveaux de gris.',
  ]);
  help.className='hint';
  const group=document.createElement('div');
@@ -35,7 +35,11 @@
  group.setAttribute('role','group');
  group.setAttribute('aria-labelledby',heading.id);
  for(const {id,value,label:words} of choices){
-  const option=label('button',words);
+  const option=document.createElement('button');option.className='wes-icon-action';
+  const swatch=document.createElement('span');swatch.className='wes-theme-swatch';swatch.setAttribute('aria-hidden','true');
+  swatch.append(WESIcons.create(value==='classic'?'layout':'text',15));
+  const tick=WESIcons.create('checkmark',14);tick.classList.add('wes-theme-tick');
+  option.append(swatch,label('span',words),tick);
   option.id=id;
   option.type='button';
   option.dataset.style=value;
@@ -47,7 +51,7 @@
  feedback.dataset.wesLiteral='';
  feedback.setAttribute('role','status');
  panel.append(heading,help,group,feedback);
- section.append(panel);
+ section.querySelector('#wesMotionOptions').before(panel);
 
  function refresh(){
   html.dataset.wesEditorStyle=preferred;

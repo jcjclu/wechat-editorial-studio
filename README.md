@@ -1,32 +1,35 @@
 # WeChat Editorial Studio
 
-**[Download the offline trial ZIP · 下载离线试用包](https://github.com/jcjclu/wechat-editorial-studio/releases/download/T0.6-preview.22/WES_T06_Preview22_Offline_Trial_2026-12-09.zip)** (T0.6-preview.22)
+**[Download the Preview 35 offline ZIP](https://raw.githubusercontent.com/jcjclu/wechat-editorial-studio/main/downloads/WES_T06_Preview35_Offline_Trial.zip)** · T0.6-preview.35 · [Release notes](CHANGELOG.md)
 
-Unzip the download and open `studio-template-p0-dev.html` in Chrome. 解压后用 Chrome 打开该文件即可试用。
+WeChat Editorial Studio is a free, local-first editor for preparing WeChat Official Account articles. Use it to import a draft, format text, place images and galleries, review the mobile layout, and hand off the finished article. The interface supports Simplified Chinese, English, and French.
 
-WeChat Editorial Studio is an offline editor for preparing WeChat Official Account articles. It supports article templates, paragraph styles, Source Lock, image placement, local reading previews, publication checks, and a Post ZIP for handoff. The interface supports Simplified Chinese, English, and French.
+## Start with the sample
 
-## Build and run
+1. Extract the ZIP and open **WES-Preview35.html** in desktop Chrome or Edge.
+2. Select the circled **ⓘ** in the header and choose **Try the multimedia sample**, then **Open sample workspace**.
+3. Try a template, place an image, or edit the swipeable gallery. Use **Workflow guide** under **ⓘ** to jump to the stage you need.
+4. Open **Delivery & export** to copy the formatted body, including placed images and galleries. Paste into a WeChat draft, save and reopen it, then check a private preview on a phone. Choose **Export full Post ZIP** for a handoff package that includes the article and an image manifest.
 
-Run the following commands with Node.js. The build uses Node’s standard library.
+## Drafts and backups
 
-```sh
-node build.cjs
-node --test smoke.test.cjs test-post-contents.cjs
-```
+Drafts, preferences, and images are stored locally in the browser. Use **Workspace backup & restore** to keep a recoverable copy of your workspace or move to another browser or computer. Review any draft or ZIP before sharing it because it can contain your article and original images.
 
-Open the generated `studio-template-p0-dev.html` in Chrome. The launcher includes a fictional sample draft. To try the handoff, format the sample and choose **Delivery → Export full Post ZIP**. Its README and manifest describe the files and image order.
+WeChat can show a width warning for content initially off-screen in a swipeable gallery. Check that the gallery scrolls on its own and that the article and captions fit on the phone.
 
-## Drafts and handoff
+## Build from source
 
-The editor uses browser storage for drafts, preferences, and images. Use **Backup & restore** to transfer a workspace or to create a backup before moving the launcher. Drafts and exported ZIPs can contain the article and original images.
+The build uses Node.js standard-library modules.
 
-Use the local phone preview to review layout. For publication, paste into the WeChat editor, add images there, and review the result on a phone.
+    node build.cjs
+    node --test smoke.test.cjs test-post-contents.cjs gallery-tests/model.test.cjs gallery-tests/slot-review.test.cjs
 
-## Feedback and support
+Open the generated **studio-template-p0-dev.html** in Chrome or Edge.
 
-Open **Settings → About the author** for the feedback email, the optional Ko-fi link, and the author’s GitHub profile.
+## Feedback
+
+Open **Settings → About the author** for the feedback email, personal site and optional Ko-fi link.
 
 ## 中文快速开始
 
-运行 `node build.cjs`，用 Chrome 打开生成的 `studio-template-p0-dev.html`。打开内置虚构样稿，完成排版后可通过「交付」导出 Post ZIP。迁移工作区前先从「备份与恢复」导出备份。
+下载并解压后，用 Chrome 或 Edge 打开 **WES-Preview35.html**。点击右上角 **ⓘ → 试用多媒体示例 → 打开示例工作区**。从「工作流程与引导」跳到导入、排版、图片与图集、预览与核对、交付与备份。交付时可复制排版正文到微信，也可导出完整 Post ZIP。迁移工作区前，请先导出统一备份。

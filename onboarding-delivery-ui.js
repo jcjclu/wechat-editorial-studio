@@ -1,12 +1,29 @@
-/* T0.3.1 — optional first-run tour and discoverable delivery. Reuses all existing actions. */
+/* Optional workflow guide and delivery center. */
 (()=>{
  'use strict';
  const el=id=>document.getElementById(id),tr=(zh,en,fr)=>({zh,en,fr}[WESLocale.language]||en);
  function make(tag,id,owner){const n=document.createElement(tag);if(id)n.id=id;n.dataset.wesLiteral='';if(owner)owner.append(n);return n}
  const button=(id,owner)=>{const b=make('button',id,owner);b.type='button';return b};
+ function deliveryIcon(size){
+  const svg=WESIcons.create('package',size);
+  svg.classList.add('wes-delivery-glyph');
+  svg.firstElementChild.setAttribute('d','M4 7v10l8 4 8-4V7M12 11v10');
+  for(const [css,path] of [
+   ['wes-delivery-lid','M4 7l8-4 8 4-8 4zM8 5l8 4'],
+   ['wes-delivery-arrow','M12 9V2m-3 3 3-3 3 3']
+  ]){
+   const part=document.createElementNS(svg.namespaceURI,'path');
+   part.setAttribute('class',css);part.setAttribute('d',path);svg.append(part);
+  }
+  return svg;
+ }
  const delivery=make('dialog','wesDeliveryCenter',document.body);delivery.className='wes-delivery-center';delivery.setAttribute('aria-labelledby','wesDeliveryTitle');
  const hd=make('div','',delivery);hd.className='wes-guide-head';const dt=make('h2','wesDeliveryTitle',hd),dc=button('wesDeliveryClose',hd);
+ const deliveryHeading=make('span','',dt);dt.prepend(deliveryIcon(23));
+ dc.className='wes-panel-close';
  const intro=make('p','wesDeliveryIntro',delivery),stat=make('p','wesDeliveryAssets',delivery);stat.className='wes-delivery-count';stat.setAttribute('role','status');
+ const repair=button('wesDeliveryRepair',delivery);
+ repair.hidden=true;
  const list=make('div','',delivery);list.className='wes-delivery-cards';
  function action(id,icon){const b=button(id,list);b.className='wes-delivery-card';b.append(WESIcons.create(icon,22));const col=make('span','',b),name=make('strong','',col),desc=make('small','',col);return {b,name,desc}}
  const text=action('wesDeliverCopy','copy'),images=action('wesDeliverImages','image'),post=action('wesDeliverPost','package');
@@ -16,31 +33,50 @@
  const previewTitle=make('summary','',preview);
  const previewNote=make('p','',preview);previewNote.className='hint';
  const previewFiles=make('ul','wesPostFiles',preview);
- const qa=button('wesDeliverQA',delivery);qa.className='wes-delivery-qa';const manual=make('p','wesDeliveryNote',delivery);manual.className='hint';
- const launch=button('wesDeliveryOpen');launch.className='wes-icon-action wes-delivery-entry';launch.append(WESIcons.create('package',17),make('span'));launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls',delivery.id);el('copy').before(launch);
+ const qa=button('wesDeliverQA',delivery);qa.className='wes-delivery-qa';
+ const phone=button('wesDeliverPhone',delivery);phone.className='wes-delivery-qa';phone.setAttribute('aria-haspopup','dialog');phone.setAttribute('aria-controls','mobilePreviewDialog');
+ const manual=make('p','wesDeliveryNote',delivery);manual.className='hint';
+ const fallback=make('details','wesDeliveryFallback',delivery);fallback.className='wes-post-contents';
+ const fallbackTitle=make('span','',make('summary','',fallback));
+ const fallbackIntro=make('p','',fallback);fallbackIntro.className='hint';
+ const fallbackActions=make('div','',fallback);fallbackActions.className='wes-delivery-fallback-actions';
+ const markers=button('wesDeliverMarkers',fallbackActions),compat=button('wesDeliverCompat',fallbackActions);
+ fallbackActions.append(images.b);
+ const checklist=make('div','wesDeliveryChecklist',fallback);checklist.className='handoff-rows';
+ const launch=button('wesDeliveryOpen');launch.className='wes-icon-action wes-delivery-entry';launch.append(deliveryIcon(17),make('span'));launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls',delivery.id);el('copy').before(launch);
  function refresh(){
-  dt.textContent=tr('交付与导出','Delivery & export','Livraison et export');dc.textContent=tr('关闭','Close','Fermer');launch.lastChild.textContent=tr('交付','Delivery','Livraison');launch.title=dt.textContent;
-  intro.textContent=tr('选择需要的交付方式。正文与本地图片分别处理。','Choose an output. Formatted text and local images are delivered separately.','Choisissez un format. Le texte et les images locales sont livrés séparément.');
-  text.name.textContent=tr('复制排版正文','Copy formatted body','Copier le texte mis en forme');text.desc.textContent=tr('复制富文本，不含标题、摘要和本地图片。','Rich text only; excludes title, summary and local images.','Texte enrichi ; sans titre, résumé ni images locales.');
-  images.name.textContent=tr('下载图片 ZIP','Download image ZIP','Télécharger les images ZIP');images.desc.textContent=tr('按文章顺序保存图片与位置清单。','Images in article order, with a placement manifest.','Images dans l’ordre du texte, avec manifeste.');
+  deliveryHeading.textContent=tr('交付与导出','Delivery & export','Livraison et export');dc.title=tr('关闭交付','Close delivery','Fermer la livraison');dc.setAttribute('aria-label',dc.title);launch.lastChild.textContent=deliveryHeading.textContent;launch.title=deliveryHeading.textContent;launch.setAttribute('aria-label',launch.title);
+  intro.textContent=tr('请先核对素材，再选择交付方式。','Check your media, then choose an output.','Vérifiez les médias, puis choisissez un format.');
+  text.name.textContent=tr('复制排版正文','Copy formatted body','Copier le texte mis en forme');text.desc.textContent=tr('复制排版正文、已定位图片和图集。标题与摘要可单独复制。','Copy formatted body, placed images and galleries. Copy the title and summary separately.','Copiez le texte, les images placées et les galeries. Copiez le titre et le résumé séparément.');
+  images.name.textContent=tr('下载图片 ZIP','Download image ZIP','Télécharger les images ZIP');images.b.setAttribute('aria-label',images.name.textContent);images.desc.textContent=tr('按文章顺序保存图片与位置清单。','Images in article order, with a placement manifest.','Images dans l’ordre du texte, avec manifeste.');
   post.name.textContent=tr('导出完整 Post ZIP','Export full Post ZIP','Exporter le dossier Post ZIP');post.desc.textContent=tr('正文、标题、摘要、图片及交付记录。','Body, title, summary, assets and handoff records.','Texte, titre, résumé, images et dossier de livraison.');
   qa.textContent=tr('查看发布前检查（推荐）','Review publication checks (recommended)','Vérifications avant publication (recommandées)');
-  manual.textContent=tr('微信公众号：粘贴正文后，在微信后台手动上传图片并核对位置。下载 ZIP 并不代表已发布。','For WeChat: paste the body, manually upload images and verify placement. Downloading a ZIP does not publish anything.','Pour WeChat : collez le texte, importez les images et vérifiez leur placement. Le ZIP ne publie rien.');
+  phone.textContent=tr('手机预览（可选）','Phone preview (optional)','Aperçu mobile (facultatif)');
+  manual.textContent=tr('在微信后台粘贴后，请核对图片与位置。','Verify images and placement after pasting into WeChat.','Vérifiez les images et leurs emplacements après le collage dans WeChat.');
+  fallbackTitle.textContent=tr('兼容与补传','Compatibility & image recovery','Compatibilité et ajout d’images');
+  fallbackIntro.textContent=tr('遇到粘贴异常时，可用兼容复制，或按相同编号和位置补传图片。','If pasting fails, try compatibility copy or upload images using the numbers and positions below.','En cas d’échec du collage, essayez la copie de compatibilité ou ajoutez les images selon les numéros et emplacements ci-dessous.');
+  compat.textContent=tr('兼容方式复制正文','Copy body · compatibility','Copier le corps · compatibilité');
+  markers.textContent=tr('用编号占位复制单图','Copy with numbered image markers','Copier avec des repères numérotés');
+  repair.textContent=tr('前往补回图片','Go to image repair','Rattacher les images manquantes');
+  repair.hidden=true;
   previewTitle.textContent=tr('查看 Post ZIP 文件清单','Preview Post ZIP contents','Aperçu du contenu du Post ZIP');
   previewFiles.replaceChildren();
   previewNote.textContent=tr('素材库尚未就绪，暂时无法预览。','Preview unavailable while the asset library is loading.','Aperçu indisponible pendant le chargement des images.');
   try{
-   const plan=WESDeliveryPlan.build(el('body').value,WESPreviewAssets(),stableAnchors||[]);
+   const plan=WESDeliveryPlan.forArticle(snapshot(),window.WESPreviewAssets()||[]);
    const ready=WESVisualAssets.available();
    stat.dataset.state=!ready?'info':plan.missing?'danger':plan.unplaced.length?'warning':'info';
-   stat.textContent=ready?tr(`已定位 ${plan.placed.length} · 待定位 ${plan.unplaced.length} · 缺失 ${plan.missing}`,`${plan.placed.length} placed · ${plan.unplaced.length} unplaced · ${plan.missing} missing`,`${plan.placed.length} placées · ${plan.unplaced.length} non placées · ${plan.missing} manquantes`):tr('素材库尚未就绪','Asset library not ready','Médiathèque indisponible');
+   stat.textContent=ready?tr(`已定位 ${plan.placed.length} · 待定位 ${plan.unplaced.length} · 关联文件缺失 ${plan.missing}`,`${plan.placed.length} placed · ${plan.unplaced.length} unplaced · ${plan.missing} missing files`,`${plan.placed.length} placées · ${plan.unplaced.length} non placées · ${plan.missing} fichiers manquants`):tr('素材库尚未就绪','Asset library not ready','Médiathèque indisponible');
    images.b.disabled=!ready||!plan.all.length||!!plan.missing||el('imageDownloadAll').disabled;
+   markers.disabled=!ready||!plan.sequence.some(entry=>entry.kind==='image');
+   if(fallback.open)WESRenderImageDeliveryList(checklist,plan);
+   repair.hidden=!ready||!plan.missing||!window.WESMissingImageOptions().length;
    if(!ready||!preview.open)return;
    if(plan.missing){
     previewNote.textContent=tr('请先恢复缺失的关联图片，再导出 Post ZIP。','Restore missing linked images before exporting the Post ZIP.','Restaurez les images liées manquantes avant d’exporter le Post ZIP.');
     return;
    }
-   const imageFiles=WESDeliveryPlan.postImages(plan);
+   const imageFiles=WESDeliveryPlan.postImages(plan,WESAssets.normalizeStoredImage);
    previewNote.textContent=tr('预览当前稿件的文件。已定位图片按正文顺序排列，待定位图片列在末尾。','Files for the current draft. Placed images follow article order, with unplaced images last.','Fichiers du brouillon actuel. Les images placées suivent l’ordre du texte, puis viennent les images non placées.');
    for(const path of WESDeliveryPlan.postFilePaths(imageFiles))make('li','',previewFiles).textContent=path;
    for(const {asset,path,placement} of imageFiles){
@@ -50,14 +86,86 @@
   }catch{
    stat.dataset.state='warning';stat.textContent=tr('暂时无法读取素材清单','Asset list unavailable','Liste des images indisponible');
    previewNote.textContent=stat.textContent;
-   images.b.disabled=true;
+   images.b.disabled=markers.disabled=true;
+   checklist.replaceChildren();
   }
  }
- launch.onclick=()=>{if(document.querySelector('dialog[open]'))return;window.WESQARefresh?.();refresh();delivery.showModal();dc.focus()};
+ launch.onclick=()=>{if(document.querySelector('dialog[open]'))return;fallback.open=false;checklist.replaceChildren();window.WESQARefresh?.();refresh();window.WESMediaReview('delivery');delivery.showModal();dc.focus()};
  preview.addEventListener('toggle',()=>{if(preview.open&&delivery.open)refresh()});
- dc.onclick=()=>delivery.close();delivery.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))launch.focus({preventScroll:true})});
+ fallback.addEventListener('toggle',()=>{if(fallback.open&&delivery.open)refresh()});
+ dc.onclick=()=>delivery.close();
+ delivery.addEventListener('close',()=>{
+  const focused=document.activeElement;
+  if(!document.querySelector('dialog[open]')&&(focused===document.body||delivery.contains(focused))){
+   tourTarget(launch.id).focus({preventScroll:true});
+  }
+ });
+ repair.onclick=()=>{
+  delivery.close();
+  if(!window.WESOpenMissingImageRepair()){
+   refresh();
+   delivery.showModal();
+   dc.focus();
+  }
+ };
  function run(id){delivery.close();el(id).click()}
- text.b.onclick=()=>run('copy');images.b.onclick=()=>run('imageDownloadAll');post.b.onclick=()=>run('exportPost');qa.onclick=()=>run('navQA');
+ text.b.onclick=()=>run('copy');images.b.onclick=()=>run('imageDownloadAll');post.b.onclick=()=>run('exportPost');qa.onclick=()=>{delivery.close();openQA(tourTarget(launch.id));};
+ compat.onclick=()=>run('legacy');
+ markers.onclick=()=>{delivery.close();openQA(tourTarget(launch.id),true);};
+ phone.onclick=()=>window.WESOpenMobilePreview(phone);
+ // The sample uses the same validated restore as a workspace backup.
+ const sampleDialog=make('dialog','wesMediaSample',document.body);
+ sampleDialog.className='wes-workspace-dialog';
+ sampleDialog.setAttribute('aria-labelledby','wesMediaSampleTitle');
+ const sampleHead=make('div','',sampleDialog);sampleHead.className='workspace-dialog-head';
+ const sampleTitle=make('h2','wesMediaSampleTitle',sampleHead);
+ const sampleClose=button('wesMediaSampleClose',sampleHead);
+ sampleClose.className='workspace-close';sampleClose.append(WESIcons.create('close',18));
+ sampleClose.onclick=()=>sampleDialog.close();
+ const sampleBody=make('div','',sampleDialog);sampleBody.className='workspace-dialog-body';
+ const sampleCover=make('img','wesMediaSampleCover',sampleBody);
+ sampleCover.alt='';sampleCover.src=WESMediaSample.cover.data;
+ const sampleDescription=make('p','wesMediaSampleDescription',sampleBody);
+ const sampleStatus=make('p','wesMediaSampleStatus',sampleBody);sampleStatus.setAttribute('role','status');
+ const sampleLink=make('a','wesMediaSampleOpen',sampleBody);
+ sampleLink.className='workspace-open-copy';sampleLink.target='_blank';sampleLink.rel='noopener';
+ const sampleRetry=button('wesMediaSampleRetry',sampleBody);
+ let sampleOpener=null,sampleTicket=0;
+ async function prepareSample(){
+  const ticket=++sampleTicket;
+  sampleLink.hidden=sampleRetry.hidden=true;sampleLink.removeAttribute('href');
+  sampleStatus.textContent=tr('正在准备示例工作区…','Preparing the sample workspace…','Préparation de l’espace d’exemple…');
+  try{
+   const scope=await WESGetMediaSample();
+   if(ticket!==sampleTicket||!sampleDialog.open)return;
+   if(scope===WESScope.id){
+    sampleStatus.textContent=tr('当前已打开这份示例。','This sample is already open here.','Cet exemple est déjà ouvert ici.');
+    return;
+   }
+   sampleLink.href='#workspace='+scope;
+   sampleLink.hidden=false;
+   sampleStatus.textContent=tr('示例已准备好，将在新标签页打开。','Sample ready to open in a new tab.','L’exemple est prêt à s’ouvrir dans un nouvel onglet.');
+  }catch(error){
+   if(ticket!==sampleTicket||!sampleDialog.open)return;
+   sampleStatus.textContent=tr('未能创建示例工作区。','The sample workspace could not be created.','Impossible de créer l’espace d’exemple.')+' '+error.message;
+   sampleRetry.hidden=false;
+  }
+ }
+ sampleRetry.onclick=prepareSample;
+ sampleDialog.addEventListener('close',()=>{
+  sampleTicket++;
+  const target=sampleOpener?.getClientRects().length?sampleOpener:el('quickHelpTrigger');
+  target.focus({preventScroll:true});
+  sampleOpener=null;
+ });
+ window.WESOpenMediaSample=opener=>{
+  if(document.querySelector('dialog[open]'))return;
+  sampleOpener=opener;
+  window.WESSetQuickHelpOpen(false);
+  sampleDialog.showModal();
+  sampleClose.focus();
+  prepareSample();
+ };
  // Optional product tour. Highlight current real control, no automatic document operations.
  const KEY='wes.onboarding.tour.v1',tour=make('dialog','wesProductTour',document.body);tour.className='wes-product-tour';tour.setAttribute('aria-labelledby','wesTourTitle');
  const spotlight=make('div','wesTourSpotlight',tour);spotlight.setAttribute('aria-hidden','true');
@@ -75,32 +183,146 @@
  const exitActions=make('div','',exit);exitActions.className='wes-tour-confirm-actions';
  const stay=button('wesTourStay',exitActions),leave=button('wesTourLeave',exitActions);
  stay.className='primary';
- const replayHint=()=>tr('想再学一遍，点击顶部的圆圈问号。','To replay the tour, click the circled question mark at the top.','Pour revoir la visite, cliquez sur le point d’interrogation entouré en haut.');
- const steps=[
-  ['gptImport',['导入文章','Import an article','Importer un article'],['从 Word、Markdown 或文本导入；也可以在帮助中试用示例。','Import Word, Markdown or text, or try a sample from Help.','Importez Word, Markdown ou du texte, ou essayez un exemple dans Aide.'],true],
-  ['navTemplates',['模板和组件','Templates & components','Modèles et composants'],['从模板新建独立草稿，或仅应用样式；组件用于复用标题、引用和排版区块。','Create a separate draft from a template or apply styles only. Reuse headings, quotes and layout blocks with components.','Créez un brouillon depuis un modèle ou appliquez uniquement les styles. Réutilisez titres, citations et blocs.'],true],
-  ['navAssets',['图片工作台','Image workspace','Espace images'],['导入、调整并定位图片。完整工作区保留专业编辑工具。','Import, adjust and position images. Full workspace retains advanced editing tools.','Importez, ajustez et placez les images. L’espace complet conserve les outils avancés.'],true],
-  ['lock',['保护原文','Protect source text','Protéger le texte'],['锁定标题、摘要及正文顺序。仍可修改排版和图片；点击同一按钮解锁。','Lock title, summary and body order. Formatting and images remain editable; use the same button to unlock.','Verrouillez le titre, le résumé et l’ordre du texte. Les styles et images restent modifiables.'],false],
-  ['saveDraft',['保存与版本','Save & versions','Enregistrer et versions'],['保存当前草稿；顶部版本菜单可创建和恢复版本。建议定期备份工作区。','Save the draft. The Versions menu creates and restores versions; back up the workspace regularly.','Enregistrez le brouillon. Le menu Versions crée et restaure les versions ; sauvegardez régulièrement.'],false],
-  ['wesDeliveryOpen',['交付文章','Deliver your article','Livrer votre article'],['正文复制、图片 ZIP 和完整 Post ZIP 都在这里。微信图片需手动上传。','Copy formatted text, download image ZIPs or export a full Post ZIP. Upload images manually in WeChat.','Copiez le texte, téléchargez les images ou exportez le Post ZIP. Importez les images manuellement dans WeChat.'],true]
+ const replayHint=()=>tr(
+  '需要时，点顶部的圆形 ⓘ「帮助与示例」，打开「工作流程与引导」。',
+  'To return, select the circled i in the header, then choose Workflow guide.',
+  'Pour y revenir, cliquez sur le i entouré en haut de la fenêtre, puis sur Guide de prise en main.'
+ );
+ const chapters=[
+  {
+   name:['导入','Import','Importer'],
+   summary:['选文件、粘贴内容，或打开示例。','Bring in a file, paste content or open the sample.','Ouvrez un fichier, collez du contenu ou essayez l’exemple.'],
+   steps:[
+    ['gptImport',['导入文章','Import an article','Importer un article'],[
+     '选 Word、HTML、Markdown 或文本文件，也可以粘贴内容。提交前先核对预览，留意哪些图片需要另补。',
+     'Open a Word, HTML, Markdown or text file, or paste your content. Review the preview and any image warnings before importing.',
+     'Ouvrez un fichier Word, HTML, Markdown ou texte, ou collez votre contenu. Vérifiez l’aperçu et les alertes sur les images avant de valider.'
+    ],true]
+   ]
+  },{
+   name:['排版','Style','Mettre en page'],
+   summary:['选模板、调整段落，按需锁定原文。','Choose a template, style paragraphs and protect the text when needed.','Choisissez un modèle, ajustez les paragraphes et verrouillez le texte au besoin.'],
+   steps:[
+    ['navTemplates',['模板和组件','Templates and components','Modèles et composants'],[
+     '先预览模板，再选套用当前稿件或新建独立草稿。用组件复用标题、引文和其他排版区块。',
+     'Preview a template, then apply it to this draft or create a separate one. Reuse headings, quotations and other layout blocks with components.',
+     'Prévisualisez un modèle, puis appliquez-le au brouillon ou créez-en un autre. Les composants permettent de réutiliser les titres, citations et autres blocs.'
+    ],true],
+    ['lock',['保护原文','Protect source text','Protéger le texte'],[
+     '原文确认后可锁定标题、摘要和正文。排版和图片仍可调整，点击同一按钮可解锁。',
+     'Once the copy is final, lock the title, summary and body. Formatting and images remain editable. Use the same button to unlock.',
+     'Une fois le texte validé, verrouillez le titre, le résumé et le corps de l’article. Vous pouvez encore ajuster la mise en page et les images. Le même bouton déverrouille le texte.'
+    ],false]
+   ]
+  },{
+   name:['图片与图集','Add media','Ajouter des images'],
+   summary:['把单图和横滑图集放到对应段落。','Place single images and swipeable galleries next to the right paragraphs.','Placez des images seules et des galeries à faire défiler aux bons endroits.'],
+   steps:[
+    ['navAssets',['插入单图','Place a single image','Insérer une image'],[
+     '在图片工作台导入本地图。选中正文段落，再把图片定位在段落之前或之后。',
+     'Import a local image in the image workspace. Select a paragraph, then place the image before or after it.',
+     'Importez une image locale dans l’espace images. Sélectionnez un paragraphe, puis placez l’image avant ou après celui-ci.'
+    ],true],
+    ['galleryAdd',['插入横滑图集','Add a swipeable gallery','Insérer une galerie à faire défiler'],[
+     '先选段落，再按阅读顺序选择图片。可在图集编辑中调整顺序、添加图注或开启滑动提示。',
+     'Select a paragraph, then choose images in reading order. In the gallery editor you can reorder them, add captions or turn on the swipe cue.',
+     'Sélectionnez un paragraphe, puis choisissez les images dans l’ordre de lecture. Dans l’éditeur de galerie, vous pouvez les réorganiser, ajouter des légendes ou afficher une indication de défilement.'
+    ],true]
+   ]
+  },{
+   name:['预览与核对','Review','Prévisualiser et vérifier'],
+   summary:['在手机预览看效果，再检查图片定位。','Check the phone layout, then confirm image placement.','Vérifiez le rendu sur téléphone, puis l’emplacement des images.'],
+   steps:[
+    ['openMobilePreview',['查看手机预览','Open the phone preview','Ouvrir l’aperçu mobile'],[
+     '切换手机尺寸，检查换行、图片和图集。横滑到图集末尾，看看最后一张图的图注是否完整。',
+     'Try different phone sizes and check line breaks, images and galleries. Swipe to the final card and make sure you can read its caption.',
+     'Essayez plusieurs tailles d’écran et vérifiez les retours à la ligne, les images et les galeries. Faites défiler jusqu’à la dernière image et vérifiez que sa légende est lisible en entier.'
+    ],true],
+    ['navQA',['检查交付内容','Review the draft for delivery','Vérifier le brouillon avant le transfert'],[
+     '确认图片都在预期位置，处理缺失文件和待定位图片。粘贴到微信后，再用真实手机复核。',
+     'Confirm image placement and resolve missing or unplaced images. After pasting into WeChat, check the result on a real phone.',
+     'Vérifiez l’emplacement des images et traitez les fichiers manquants ou les images non placées. Après le collage dans WeChat, contrôlez le résultat sur un vrai téléphone.'
+    ],true]
+   ]
+  },{
+   name:['交付与备份','Deliver and back up','Transférer et sauvegarder'],
+   summary:['复制到微信、导出交付文件，或备份本地工作区。','Copy to WeChat, export a handoff package or back up this workspace.','Copiez dans WeChat, exportez les fichiers ou sauvegardez votre espace de travail.'],
+   steps:[
+    ['wesDeliveryOpen',['复制正文或导出','Copy or export your article','Copier ou exporter l’article'],[
+     '复制排版正文可带上已定位单图和图集。需要交付文件时选完整 Post ZIP；粘贴后请保存并重开微信草稿核对。',
+     'Copy the formatted body with placed images and galleries, or export the full Post ZIP. After pasting, save and reopen the WeChat draft to check it.',
+     'Copiez le corps mis en forme avec ses images et galeries, ou exportez le Post ZIP complet. Après le collage, enregistrez puis rouvrez le brouillon WeChat pour le vérifier.'
+    ],true],
+    ['workspaceTools',['备份本地工作区','Back up your workspace','Sauvegarder l’espace de travail'],[
+     '需要迁移或留存时，打开工作区备份与恢复，导出包含草稿、版本和素材的统一备份。',
+     'To move or keep a copy of your work, open Workspace backup and restore, then export a full backup with drafts, versions and assets.',
+     'Pour déplacer ou conserver une copie de votre travail, ouvrez la sauvegarde de l’espace et exportez une sauvegarde complète avec les brouillons, leurs versions et les médias.'
+    ],true]
+   ]
+  }
  ];
- let i=0,returnFocus=null,confirmFocus=null,exitTool=null;
+ const steps=chapters.flatMap(chapter=>chapter.steps.map(tool=>({tool,chapter})));
+ const route=make('div','wesWorkflowStages',card);
+ route.className='wes-workflow-stages';
+ card.insertBefore(route,controls);
+ const stageButtons=chapters.map(chapter=>{
+  const stage=button('',route);
+  stage.className='wes-workflow-stage';
+  const name=make('strong','',stage),summary=make('span','',stage);
+  stage.append(WESIcons.create('chevronRight',16));
+  stage.onclick=()=>showStep(steps.findIndex(item=>item.chapter===chapter));
+  return {chapter,stage,name,summary};
+ });
+ const overviewActions=make('div','wesWorkflowActions',card);
+ const startWorkflow=button('wesWorkflowStart',overviewActions);
+ startWorkflow.className='primary';
+ const sampleWorkflow=button('wesWorkflowSample',overviewActions);
+ const allStages=button('wesWorkflowOverview',controls);
+ let i=null,returnFocus=null,confirmFocus=null,exitTool=null;
  const welcome=make('div','wesTourWelcome');welcome.className='wes-tour-welcome';document.querySelector('.workspace-header').after(welcome);const wt=make('span','',welcome),sample=button('wesTourSample',welcome),start=button('wesTourStart',welcome),later=button('wesTourLater',welcome);
  function record(){try{WESScope.storage.setItem(KEY,'seen')}catch{}welcome.hidden=true}
  function first(){try{return WESScope.storage.getItem(KEY)!=='seen'}catch{return false}}
  welcome.hidden=!first();
  const replay=button('wesTourReplay',el('quickHelpPanel'));const settingsHelp=el('wesHelpDemo')?.parentNode;const replay2=settingsHelp?button('wesTourSettingsReplay',settingsHelp):null;
  const helpHint=settingsHelp?make('p','wesTourSettingsHint',settingsHelp):null;if(helpHint)helpHint.className='hint';
- const helpTrigger=el('quickHelpTrigger');helpTrigger.setAttribute('aria-haspopup','dialog');helpTrigger.setAttribute('aria-controls',tour.id);
- function label(){wt.textContent=tr('导入一篇文章开始编辑，或先试用示例。','Import an article to start, or try a sample.','Importez un article ou essayez un exemple.');sample.textContent=tr('试用示例','Try sample','Essayer un exemple');start.textContent=tr('操作引导','Take a tour','Visite guidée');later.textContent=tr('跳过','Skip','Ignorer');replay.textContent=tr('重新学习操作引导','Replay product tour','Revoir la visite');if(replay2)replay2.textContent=replay.textContent;if(helpHint)helpHint.textContent=replayHint();
+ const helpTrigger=el('quickHelpTrigger');
+ function label(){wt.textContent=tr('导入一篇文章开始编辑，或先试用示例。','Import an article to start, or try a sample.','Importez un article ou essayez un exemple.');sample.textContent=tr('试用示例','Try sample','Essayer un exemple');start.textContent=tr('工作流程与引导','Workflow guide','Guide de prise en main');later.textContent=tr('跳过','Skip','Ignorer');replay.textContent=start.textContent;if(replay2)replay2.textContent=replay.textContent;if(helpHint)helpHint.textContent=replayHint();
+  for(const {chapter,name,summary} of stageButtons){
+   name.textContent=tr(...chapter.name);
+   summary.textContent=tr(...chapter.summary);
+  }
+  startWorkflow.textContent=tr('从导入开始','Start with import','Commencer par l’import');
+  sampleWorkflow.textContent=tr('试用多媒体示例','Try the multimedia sample','Essayer l’exemple multimédia');
+  allStages.textContent=tr('所有阶段','All stages','Toutes les étapes');
   closeTour.title=tr('退出引导','Exit tour','Quitter la visite');closeTour.setAttribute('aria-label',closeTour.title);
-  helpTrigger.title=tr('打开操作引导','Open product tour','Ouvrir la visite guidée');helpTrigger.setAttribute('aria-label',helpTrigger.title);
+  sampleTitle.textContent=tr('多媒体示例','Multimedia sample','Exemple multimédia');
+  sampleClose.setAttribute('aria-label',tr('关闭示例','Close sample','Fermer l’exemple'));
+  sampleDescription.textContent=tr(
+   '试着编辑一篇带单图、横滑图集和引文的虚构散步手记。',
+   'Edit a fictional walking journal with a standalone image, a swipe gallery and a quotation.',
+   'Modifiez un carnet de promenade fictif avec une image, une galerie à faire défiler et une citation.'
+  );
+  sampleLink.textContent=tr('打开示例工作区','Open sample workspace','Ouvrir l’espace d’exemple');
+  sampleRetry.textContent=tr('重试','Retry','Réessayer');
   stay.textContent=tr('继续学习','Continue tour','Continuer la visite');labelExit();
   refresh();if(tour.open)render()}
+ function tourTarget(id){
+  const command=el(id),menu=command?.closest('details');
+  return menu&&!menu.open?menu.querySelector('summary'):command;
+ }
  function place(){
-  if(!tour.open)return;const t=el(steps[i][0]),r=t?.getBoundingClientRect();const visible=r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+  if(!tour.open)return;const r=i===null?null:tourTarget(steps[i].tool[0])?.getBoundingClientRect();const visible=r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
   spotlight.hidden=!visible;
-  if(visible){let x=Math.max(2,r.left-5),y=Math.max(2,r.top-5),right=Math.min(innerWidth-2,r.right+5),bottom=Math.min(innerHeight-2,r.bottom+5);Object.assign(spotlight.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px'});}
+  if(visible){
+   const round=Math.max(r.width,r.height)/Math.min(r.width,r.height)<=1.25;
+   spotlight.toggleAttribute('data-round',round);
+   const diameter=Math.min(Math.max(r.width,r.height)+10,innerWidth-4,innerHeight-4);
+   const left=round?Math.max(2,Math.min(r.left+(r.width-diameter)/2,innerWidth-diameter-2)):Math.max(2,r.left-5);
+   const top=round?Math.max(2,Math.min(r.top+(r.height-diameter)/2,innerHeight-diameter-2)):Math.max(2,r.top-5);
+   const width=round?diameter:Math.min(innerWidth-2,r.right+5)-left;
+   const height=round?diameter:Math.min(innerHeight-2,r.bottom+5)-top;
+   Object.assign(spotlight.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+  }
   const w=card.offsetWidth,h=card.offsetHeight,clamp=(v,max)=>Math.max(8,Math.min(v,Math.max(8,max-8)));
   let x=visible?clamp(r.left,innerWidth-w):clamp((innerWidth-w)/2,innerWidth-w),y=visible&&r.bottom+h+16<=innerHeight?r.bottom+12:visible&&r.top-h-16>=0?r.top-h-12:clamp((innerHeight-h)/2,innerHeight-h);
   // If target is a rail item, prefer right-side card at desktop.
@@ -108,14 +330,47 @@
   Object.assign(card.style,{left:x+'px',top:clamp(y,innerHeight-h)+'px'});
  }
  function render(){
-  const [id,n,d,action]=steps[i],last=i===steps.length-1;
-  step.textContent=`${i+1} / ${steps.length}`;title.textContent=tr(...n);body.textContent=tr(...d);
-  prev.textContent=tr('上一步','Back','Précédent');prev.disabled=i===0;
-  next.textContent=last?tr('完成','Done','Terminé'):tr('下一步','Next','Suivant');
-  tryBtn.textContent=tr('打开此功能','Open this tool','Ouvrir cet outil');tryBtn.hidden=!action||!el(id)?.getClientRects().length;
-  completionHint.hidden=!last;completionHint.textContent=replayHint();place();
+  const overview=i===null;
+  card.toggleAttribute('data-workflow-overview',overview);
+  route.hidden=overviewActions.hidden=!overview;
+  step.hidden=controls.hidden=overview;
+  completionHint.hidden=tryBtn.hidden=true;
+  if(overview){
+   title.textContent=tr('工作流程与引导','Workflow guide','Guide de prise en main');
+   body.textContent=tr('选一个阶段，或从导入开始。','Choose a stage or start with import.','Choisissez une étape ou commencez par l’import.');
+  }else{
+   const {chapter,tool:[id,name,description,action]}=steps[i];
+   const last=i===steps.length-1;
+   step.textContent=tr(...chapter.name)+' · '+(i+1)+' / '+steps.length;
+   title.textContent=tr(...name);
+   body.textContent=tr(...description);
+   prev.textContent=tr('上一步','Back','Précédent');
+   prev.disabled=i===0;
+   next.textContent=last?tr('完成','Done','Terminé'):tr('下一步','Next','Suivant');
+   tryBtn.textContent=tr('打开此功能','Open this tool','Ouvrir cet outil');
+   tryBtn.hidden=!action||!tourTarget(id)?.getClientRects().length;
+   tryBtn.disabled=!!el(id)?.disabled;
+   completionHint.hidden=!last;
+   completionHint.textContent=replayHint();
+  }
+  place();
  }
- function begin(){if(document.querySelector('dialog[open]'))return;returnFocus=document.activeElement;i=0;record();el('quickHelpPanel').hidden=true;tour.showModal();render();next.focus()}
+ function showStep(index){
+  const previousChapter=steps[i]?.chapter;
+  i=index;
+  render();
+  card.scrollTop=0;
+  const target=i===null?(stageButtons.find(item=>item.chapter===previousChapter)||stageButtons[0]).stage:next;
+  target.focus();
+ }
+ function begin(opener){
+  if(document.querySelector('dialog[open]'))return;
+  returnFocus=opener;
+  record();
+  window.WESSetQuickHelpOpen(false);
+  tour.showModal();
+  showStep(null);
+ }
  function finish(){record();tour.close()}
  function labelExit(){
   exitTitle.textContent=exitTool?tr('退出引导并打开此功能？','Exit the tour and open this tool?','Quitter la visite et ouvrir cet outil ?'):tr('退出操作引导？','Exit the tour?','Quitter la visite ?');
@@ -127,16 +382,24 @@
   const focus=confirmFocus||closeTour;exitTool=null;confirmFocus=null;
   exit.close();focus.focus({preventScroll:true});
  }
- sample.onclick=()=>{record();el('quickHelpDemo').click()};start.onclick=begin;later.onclick=record;replay.onclick=begin;helpTrigger.onclick=begin;if(replay2)replay2.onclick=()=>{el('wesSettings').close();begin()};
- prev.onclick=()=>{if(i>0){i--;render();next.focus()}};next.onclick=()=>{if(i===steps.length-1)finish();else{i++;render();next.focus()}};
+ sample.onclick=()=>{record();window.WESOpenMediaSample(helpTrigger)};
+ start.onclick=()=>begin(helpTrigger);
+ later.onclick=record;
+ replay.onclick=()=>begin(helpTrigger);
+ if(replay2)replay2.onclick=()=>{el('wesSettings').close();begin(el('wesSettingsButton'))};
+ startWorkflow.onclick=()=>showStep(0);
+ sampleWorkflow.onclick=()=>{finish();window.WESOpenMediaSample(returnFocus||helpTrigger);};
+ allStages.onclick=()=>showStep(null);
+ prev.onclick=()=>{if(i>0)showStep(i-1);};
+ next.onclick=()=>{if(i===steps.length-1)finish();else showStep(i+1);};
  closeTour.onclick=()=>askExit();stay.onclick=keepLearning;
  exit.addEventListener('cancel',event=>{event.preventDefault();keepLearning();});
  leave.onclick=()=>{
   const tool=exitTool?el(exitTool):null;exitTool=null;confirmFocus=null;
-  if(tool)returnFocus=tool;
+  if(tool)returnFocus=tourTarget(tool.id);
   exit.close();finish();tool?.click();
  };
- tryBtn.onclick=()=>{const [id,,,action]=steps[i];if(action)askExit(id);};
+ tryBtn.onclick=()=>{if(i!==null&&!tryBtn.disabled)askExit(steps[i].tool[0]);};
  tour.addEventListener('cancel',e=>{e.preventDefault();askExit()});tour.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))(returnFocus?.isConnected&&!returnFocus.closest('[hidden]')?returnFocus:helpTrigger).focus({preventScroll:true})});
  window.addEventListener('resize',place);document.addEventListener('scroll',place,true);el('uiLanguage').addEventListener('change',label);label();
 })();

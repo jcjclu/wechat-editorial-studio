@@ -19,8 +19,8 @@ html[data-wes-theme="dark"] .visual{background:var(--wes-canvas)}html[data-wes-t
 .history-menu #leftVersions.history-refined{position:fixed;right:auto;overflow:auto;overscroll-behavior:contain}
 @media(max-width:1050px){.brandrow #workspaceTools span,.brandrow #wesSettingsButton span{display:none}.brandrow #workspaceTools,.brandrow #wesSettingsButton{width:32px;padding:0;justify-content:center}.brandrow{height:auto;min-height:39px;flex-wrap:wrap;padding-block:4px}.brandrow #storageState{max-width:20%}}
 /* T0.2.2 — always-visible source protection and progressive QA. */
-.commandbar #lock{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap;flex:none}.commandbar #lock[data-locked=true]{background:var(--wes-hover,#e8f0fa);border-color:var(--wes-focus,#235ea7)}.commandbar #lockState{display:none!important}#qaProfileControl{display:flex;align-items:center;gap:5px;flex:none;white-space:nowrap}#qaProfileControl label{font-size:11px;color:var(--wes-muted,#657182)}#qaProfileControl select{width:auto;max-width:116px;font-size:12px;padding:4px 5px;margin:0;height:32px}#qaDialog{width:min(560px,calc(100vw - 24px))}#qaDialog .qa-modal-body{display:grid;gap:12px}#qaDialog .qa-disclosure{border:1px solid var(--wes-divider,#dce2eb);border-radius:8px;padding:9px 12px}#qaDialog .qa-disclosure summary{cursor:pointer;font-weight:600}#qaDialog #qaChecklist,#qaDialog #qaPostChecklist{display:grid;gap:6px;margin-top:8px}#qaDialog .qa-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.55;padding:7px 0;margin:0;border:0}#qaDialog .qa-check input{width:auto;flex:none;margin-top:3px}#qaDialog #qaIssues div{font-size:12px;overflow-wrap:anywhere;margin-top:6px;padding:5px 8px;border-radius:4px;background:var(--wes-raised,#f2f5f9)}#qaDialog #qaIssues div[data-kind=block]{color:var(--wes-dangerText,#a4262c);background:var(--wes-dangerSurface,#fff0f0)}#qaDialog #qaPostPanel{border:1px solid var(--wes-divider,#dce2eb);padding:12px;border-radius:8px}#qaDialog #qaPostHeading{font-weight:600}#qaDialog #qaCounts{font-size:11px;margin-top:4px}#qaDialog .qa-stage-switch{justify-self:start}#qaDialog [hidden]{display:none!important}#qaDialog #qaCopy{margin-left:auto}#qaDialog #qaClose{font-size:22px}#qaDialog #qaArticleTitle:empty,#qaDialog #qaIssues:empty{display:none}#qaDialog #qaAdvanced .qa-utility{margin:8px 0 0}
-@media(max-width:900px){.commandbar{height:auto;min-height:48px;flex-wrap:wrap;padding-block:5px;gap:5px}.commandbar .command-spacer{min-width:0}#qaProfileControl label{display:none}}
+.commandbar #lock{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap;flex:none}.commandbar #lock[data-locked=true]{background:var(--wes-hover,#e8f0fa);border-color:var(--wes-focus,#235ea7)}.commandbar #lockState{display:none!important}#qaDialog{width:min(560px,calc(100vw - 24px))}#qaDialog .qa-modal-body{display:grid;gap:12px}#qaDialog .qa-disclosure{border:1px solid var(--wes-divider,#dce2eb);border-radius:8px;padding:9px 12px}#qaDialog .qa-disclosure summary{cursor:pointer;font-weight:600}#qaDialog #qaChecklist,#qaDialog #qaPostChecklist{display:grid;gap:6px;margin-top:8px}#qaDialog .qa-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.55;padding:7px 0;margin:0;border:0}#qaDialog .qa-check input{width:auto;flex:none;margin-top:3px}#qaDialog #qaIssues div{font-size:12px;overflow-wrap:anywhere;margin-top:6px;padding:5px 8px;border-radius:4px;background:var(--wes-raised,#f2f5f9)}#qaDialog #qaIssues div[data-kind=block]{color:var(--wes-dangerText,#a4262c);background:var(--wes-dangerSurface,#fff0f0)}#qaDialog #qaPostPanel{border:1px solid var(--wes-divider,#dce2eb);padding:12px;border-radius:8px}#qaDialog #qaPostHeading{font-weight:600}#qaDialog #qaCounts{font-size:11px;margin-top:4px}#qaDialog .qa-stage-switch{justify-self:start}#qaDialog [hidden]{display:none!important}#qaDialog #qaCopy{margin-left:auto}#qaDialog #qaArticleTitle:empty,#qaDialog #qaIssues:empty{display:none}#qaDialog #qaAdvanced .qa-utility{margin:8px 0 0}
+@media(max-width:900px){.commandbar{height:auto;min-height:48px;flex-wrap:wrap;padding-block:5px;gap:5px}.commandbar .command-spacer{min-width:0}}
 #qaDialog[open]{width:min(560px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)}
 /* T0.3 color grid keeps all swatches and HEX controls inside the viewport. */
 .wes-color-popover{max-height:calc(100vh - 18px);overflow-y:auto;overscroll-behavior:contain;}
@@ -71,9 +71,35 @@ html[data-wes-theme="dark"] .visual{background:var(--wes-canvas)}html[data-wes-t
   #rail .iconbtn .rail-label{display:none}
 }
 #leftTemplates #recipeCatalog,#leftTemplates .wes-kit-content{min-width:0}
-#leftTemplates #recipeSelect,#leftTemplates #recipeFilter,#qaProfile{max-width:100%;text-overflow:ellipsis}
+#leftTemplates #recipeSelect,#leftTemplates #recipeFilter{max-width:100%;text-overflow:ellipsis}
 #leftTemplates #recipeExtraActions{margin-top:12px;padding:8px 0;border-top:1px solid var(--wes-divider,#dce2eb)}
 #leftTemplates #recipeExtraActions summary{cursor:pointer;color:var(--wes-muted,#56677b);font-weight:550}
+#recipeCatalog #recipeFilters,#recipeCatalog #recipeActions {display:grid;min-width:0;gap:6px;}
+#recipeFilters label {margin:4px 0 0;color:var(--wes-muted,#52657a);font-size:12px;}
+#recipeCatalog #recipeFilters :is(input,select) {box-sizing:border-box;width:100%;margin:0;min-height:36px;}
+#recipeSearchField {position:relative;margin:0 0 4px;}
+#recipeSearchField svg {position:absolute;inset-inline-start:10px;inset-block-start:10px;color:var(--wes-muted,#52657a);pointer-events:none;}
+#recipeCatalog #recipeSearch {padding-inline-start:32px;}
+#recipeCatalog #recipeActions {margin:12px 0 10px;gap:5px;}
+#recipeActions button {min-height:36px;white-space:normal;overflow-wrap:anywhere;}
+#recipeApplyHint {margin:0 0 3px;text-align:center;font-size:12px;color:var(--wes-muted,#52657a);}
+#recipeStatus {margin:0;overflow-wrap:anywhere;}
+#recipeStatus:empty {display:none;}
+#recipeInfo,#recipeSlots {font-size:12px;color:var(--wes-muted,#52657a);}
+#recipeSlots {padding-inline-start:20px;}
+#recipeExtraActions .recipe-action-group {display:grid;gap:0;padding:4px 0;border-bottom:1px solid var(--wes-divider,#dce2eb);}
+.recipe-action-group h3 {margin:2px 7px;font-size:11px;color:var(--wes-muted,#52657a);}
+#recipeExtraActions .recipe-action-group button {
+  width:100%;min-height:28px;margin:0;padding:3px 7px;text-align:start;white-space:normal;overflow-wrap:anywhere;
+  border:1px solid transparent;border-radius:6px;background:transparent;color:var(--wes-text,#203248);
+}
+@media (pointer:coarse) {
+  #recipeExtraActions .recipe-action-group button {min-height:40px;}
+}
+#recipeExtraActions .recipe-action-group button:focus-visible {outline-offset:-2px;}
+#recipeExtraActions .recipe-action-group button:not(:disabled):hover {background:var(--wes-hover,#e2e8f0);}
+#recipeExtraActions #recipeRemove {color:var(--wes-dangerText,#a62622);}
+#recipeExtraActions #recipeRemove:not(:disabled):hover {background:var(--wes-dangerSurface,#fff1f0);}
 #leftTemplates .wes-kit-flags{gap:2px;margin:2px 0 6px;padding:6px 8px;background:var(--wes-raised,#f4f6f9);border-radius:8px}
 #leftTemplates .wes-kit-flags label{display:grid;grid-template-columns:16px minmax(0,1fr);justify-items:start;align-items:start;gap:8px;margin:0;padding:5px 0;font-weight:450;line-height:1.35;min-width:0}
 #leftTemplates .wes-kit-flags input[type=checkbox]{width:14px;min-width:0;height:14px;margin:2px 0 0;padding:0;justify-self:start}

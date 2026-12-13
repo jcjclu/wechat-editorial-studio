@@ -1,11 +1,11 @@
 /* Motion reflects completed UI actions only; no data or exporter changes. */
 (()=>{
- const mq=matchMedia('(prefers-reduced-motion: reduce)'),preview=$('preview'),save=$('storageState'),status=$('status');
+ const preview=$('preview'),save=$('storageState'),status=$('status');
  let pulse=null;
  function stop(){pulse?.cancel();pulse=null;save.classList.remove('wes-save-confirm')}
- mq.addEventListener('change',()=>{if(mq.matches)stop()});
+ WESMotion.onChange(()=>{if(WESMotion.reduced())stop()});
  function flash(node,kind='select'){
-  if(mq.matches||!node||!node.isConnected||!node.animate)return;
+  if(WESMotion.reduced()||!node||!node.isConnected||!node.animate)return;
   pulse?.cancel();const color=kind==='select'?'#7DA4DE99':'#235EA799';
   // Inset outline via shadow only: no layout, scroll, position or serialized styles are altered.
   pulse=node.animate([{boxShadow:`inset 0 0 0 2px ${color}`},{boxShadow:'inset 0 0 0 0 #7DA4DE00'}],{duration:kind==='select'?220:320,easing:'ease-out'});
@@ -20,6 +20,6 @@
  let lastStatus=status.textContent;
  new MutationObserver(()=>{const s=status.textContent;if(s===lastStatus)return;lastStatus=s;if(/^(区块位置已更新|已应用区块格式|已刷入格式|Block position updated|Block format applied|Format painted)/.test(s))flash(node(),'done')}).observe(status,{childList:true,characterData:true,subtree:true});
  let previous=save.dataset.state;
- new MutationObserver(()=>{const next=save.dataset.state;if(previous==='pending'&&next==='ok'&&!mq.matches){save.classList.remove('wes-save-confirm');void save.offsetWidth;save.classList.add('wes-save-confirm')}else if(next!=='ok')save.classList.remove('wes-save-confirm');previous=next}).observe(save,{attributes:true,attributeFilter:['data-state']});
+ new MutationObserver(()=>{const next=save.dataset.state;if(previous==='pending'&&next==='ok'&&!WESMotion.reduced()){save.classList.remove('wes-save-confirm');void save.offsetWidth;save.classList.add('wes-save-confirm')}else if(next!=='ok')save.classList.remove('wes-save-confirm');previous=next}).observe(save,{attributes:true,attributeFilter:['data-state']});
  save.addEventListener('animationend',e=>{if(e.animationName==='wes-save-confirm')save.classList.remove('wes-save-confirm')});
 })();

@@ -1,8 +1,4 @@
 /* Minimal workspace style. Article and reader typography are controlled separately. */
-.wes-editor-style-panel{border-top:1px solid var(--wes-divider,#dce3ec);margin-top:16px;padding-top:14px}
-.wes-editor-style-panel h4{margin:0 0 5px}
-.wes-editor-style-panel p{margin:0}
-.wes-editor-style-options{margin:10px 0 6px}
 .wes-editor-style-options button[aria-pressed="true"]{
   color:var(--wes-accentText,#194e83);
   background:var(--wes-selected,#e8f0fa);

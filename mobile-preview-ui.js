@@ -23,9 +23,10 @@
   return option;
  }
  const devices={
-  'iphone-390':{type:'iphone',width:390,height:844},'iphone-375':{type:'iphone',width:375,height:812},
+  'iphone-16':{type:'iphone',name:'iPhone 16',width:393,height:852},
+  'iphone-390':{type:'iphone',name:'iPhone 14',width:390,height:844},'iphone-375':{type:'iphone',name:'iPhone 13 mini',width:375,height:812},
   'iphone-14-pro-max':{type:'iphone',name:'iPhone 14 Pro Max',width:430,height:932},
-  'android-412':{type:'android',width:412,height:892},'android-360':{type:'android',width:360,height:800},
+  'android-412':{type:'android',name:'Pixel 7',width:412,height:915},'android-360':{type:'android',width:360,height:800},
   'pixel-5':{type:'android',name:'Pixel 5',width:393,height:851},
  };
  const fonts={
@@ -35,7 +36,7 @@
  };
  const scales=['85','90','95','100','105','110','115','120','125','130','140','150'];
  const storageKey='wes.ui.mobile-preview.v1',hexdigit=/^#[\da-f]{6}$/i;
- const prefs={device:'iphone-390',scheme:'light',scale:'100',font:'article',paper:{}};
+ const prefs={device:'iphone-16',scheme:'light',scale:'100',font:'article',paper:{}};
  try {
   const saved=JSON.parse(WESScope.storage.getItem(storageKey));
   if(Object.hasOwn(devices,saved?.device))prefs.device=saved.device;
@@ -56,7 +57,7 @@
  const device=field('mobilePreviewDevice','select',['手机框架','Phone frame','Cadre du téléphone']);
  for(const [id,entry] of Object.entries(devices)){
   const name=entry.name||(entry.type==='iphone'?'iPhone':'Android'),option=make('option');
-  option.value=id;option.textContent=`${name} · ${entry.width} px`;device.control.append(option);
+  option.value=id;option.textContent=name+' · '+entry.width+' × '+entry.height+' px';device.control.append(option);
  }
  const scheme=field('mobilePreviewScheme','select',['手机模式','Phone appearance','Apparence du téléphone']);
  addOption(scheme.control,'light',['浅色','Light','Clair']);
@@ -68,7 +69,7 @@
   const option=make('option');option.value=value;option.textContent=value+' %';scale.control.append(option);
  }
  const resetTypography=button('mobilePreviewResetTypography',['重置','Reset','Réinit.'],()=>{
-  prefs.font='article';prefs.scale='100';persist();syncDisplay();
+  prefs.font='article';prefs.scale='100';persist();syncDisplay();WESActionFeedback.show('mobilePreviewResetTypography','reset');
  });
  labels.push(()=>resetTypography.setAttribute('aria-label',[
   '恢复默认阅读字体和字号','Reset reading font and size','Réinitialiser la police et la taille de lecture',
@@ -77,7 +78,7 @@
  const paper=field('mobilePreviewBackground','input',['阅读背景','Reading background','Fond de lecture']);
  paper.control.type='color';
  const reset=button('mobilePreviewResetBackground',['默认','Default','Par défaut'],()=>{
-  delete prefs.paper[prefs.scheme];persist();refreshContent();
+  delete prefs.paper[prefs.scheme];persist();refreshContent();WESActionFeedback.show('mobilePreviewResetBackground','reset');
  });
  const paperGroup=make('div',null,'mobile-preview-paper');paperGroup.append(paper.label,reset);
  const content=field('mobilePreviewContent','select',['预览内容','Preview content','Contenu de l’aperçu']);
@@ -85,29 +86,66 @@
  settings.append(device.label,scheme.label,content.label,font.label,sizeGroup,paperGroup);
  dialog.append(settings);
  const viewport=make('div',null,'mobile-preview-stage');
+ const deviceFit=make('div',null,'mobile-preview-fit');
  const frame=make('div','mobilePreviewFrame','mobile-preview-frame');
+ const screen=make('div',null,'mobile-preview-screen');
  const top=make('div',null,'mobile-preview-frame-top'),bottom=make('div',null,'mobile-preview-frame-bottom');
- top.setAttribute('aria-hidden','true');bottom.setAttribute('aria-hidden','true');
+ const clock=make('time','mobilePreviewClock','mobile-preview-clock');
+ const hardware=make('span',null,'mobile-preview-cutout');
+ const indicators=make('span',null,'mobile-preview-indicators');
+ // Decorative example signal, Wi-Fi and battery levels.
+ indicators.innerHTML='<svg aria-hidden="true" viewBox="0 0 62 16" fill="none" focusable="false">'+
+  '<path d="M2 12v-2m4 2V8m4 4V6m4 6V3M21 6a9 9 0 0 1 12 0m-10 3a6 6 0 0 1 8 0m-6 2.5a3 3 0 0 1 4 0M27 14h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'+
+  '<rect x="38" y="3" width="21" height="10" rx="2.5" stroke="currentColor" stroke-opacity=".65"/><rect x="40" y="5" width="15" height="6" rx="1" fill="currentColor"/><path d="M61 6v4" stroke="currentColor" stroke-linecap="round"/></svg>';
+ top.append(clock,hardware,indicators);
+ bottom.setAttribute('aria-hidden','true');
  const reader=make('div','mobilePreviewReader','mobile-preview-reader');
  reader.tabIndex=0;reader.setAttribute('role','region');reader.setAttribute('aria-labelledby','mobilePreviewTitle');
  const article=make('article','mobilePreviewArticle'),title=make('h2','mobilePreviewArticleTitle'),body=make('div','mobilePreviewArticleBody');
  article.append(title,body);
  const assetImage=make('img','mobilePreviewAsset'),assetView=make('figure',null,'mobile-preview-asset');
  assetView.append(assetImage);
- reader.append(article,assetView);frame.append(top,reader,bottom);viewport.append(frame);dialog.append(viewport);
+ reader.append(article,assetView);screen.append(top,reader,bottom);frame.append(screen);deviceFit.append(frame);viewport.append(deviceFit);dialog.append(viewport);
  const note=localized(make('p',null,'mobile-preview-note'),[
   '本地近似预览。手机模式、字号和背景仅在此处生效。请在微信手机端核对发布效果。',
   'Local approximation. Phone appearance, text size and background apply here. Verify the final result on a phone in WeChat.',
   'Simulation locale. L’apparence, la taille et le fond s’appliquent ici. Vérifiez le résultat sur un téléphone dans WeChat.',
  ]);
  dialog.append(note);document.body.append(dialog);
- const open=button('openMobilePreview',['手机预览','Phone preview','Aperçu mobile'],()=>{
+ let opener=null,timer;
+ const clockText=()=>{const now=new Date();
+  clock.dateTime=now.toTimeString().slice(0,5);
+  clock.textContent=new Intl.DateTimeFormat(WESLocale.language,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+ };
+ function openReader(from){
   if(dialog.open)return;
-  refreshAssets();syncDisplay();refreshContent();reader.scrollTop=0;dialog.showModal();close.focus();
- });
+  opener=from;
+  refreshAssets();syncDisplay();refreshContent();reader.scrollTop=0;
+  clockText();dialog.showModal();fitDevice();
+  clearInterval(timer);timer=setInterval(clockText,5000);
+  close.focus({preventScroll:true});
+ }
+ const open=button('openMobilePreview',['手机预览','Phone preview','Aperçu mobile'],()=>openReader(open));
+ window.WESOpenMobilePreview=openReader;
  open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls',dialog.id);
  el('jointPreview').after(open);
- dialog.addEventListener('close',()=>open.focus({preventScroll:true}));
+ dialog.addEventListener('close',()=>{
+  clearInterval(timer);
+  if(opener?.isConnected)opener.focus({preventScroll:true});
+  opener=null;
+ });
+ new ResizeObserver(fitDevice).observe(viewport);
+ function fitDevice(){
+  if(!dialog.open)return;
+  const {width,height}=devices[prefs.device],chrome=14;
+  const {paddingTop,paddingBottom,paddingLeft,paddingRight}=getComputedStyle(viewport);
+  const availableWidth=viewport.clientWidth-parseFloat(paddingLeft)-parseFloat(paddingRight);
+  const availableHeight=viewport.clientHeight-parseFloat(paddingTop)-parseFloat(paddingBottom);
+  const fit=Math.max(0,Math.min(1,availableWidth/(width+chrome),availableHeight/(height+chrome)));
+  deviceFit.style.setProperty('--device-fit',String(fit));
+  deviceFit.style.width=((width+chrome)*fit)+'px';
+  deviceFit.style.height=((height+chrome)*fit)+'px';
+ }
  dialog.addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&['z','y','s','o'].includes(event.key.toLowerCase()))event.stopPropagation();
  });
@@ -138,7 +176,7 @@
  }
  function addImages(fragment,rendered,assets){
   const raw=el('body').value;
-  const blocks=[...(rendered.advanced?fragment.querySelectorAll('[data-wes-line]'):fragment.children)];
+  const blocks=[...(rendered.advanced?fragment.querySelectorAll('[data-wes-line]'):fragment.children)].filter(node=>!node.hasAttribute('data-wes-reader-gallery'));
   const nodes=new Map(WESVisual.slots(raw).map((line,index)=>[line,blocks[index]])),tails=new Map();
   for(const entry of WESVisual.sequence(raw,[...assets.values()])){
    if(entry.kind!=='image')continue;
@@ -166,6 +204,7 @@
   assetImage.removeAttribute('src');
   const fragment=document.createElement('template');fragment.innerHTML=rendered.html;
   title.textContent=el('title').value;title.hidden=!title.textContent;
+  window.WESGalleryReader?.(fragment.content,rendered);
   for(const link of fragment.content.querySelectorAll('a[href]')){link.removeAttribute('href');link.style.textDecoration='underline'}
   for(const node of fragment.content.querySelectorAll('[style]')){
    const size=node.style.fontSize;
@@ -195,6 +234,7 @@
   font.control.value=prefs.font;
   resetTypography.disabled=prefs.font==='article'&&prefs.scale==='100';
   device.control.value=prefs.device;scheme.control.value=prefs.scheme;scale.control.value=prefs.scale;
+  fitDevice();
  }
  for(const [control,key] of [[device.control,'device'],[scheme.control,'scheme'],[scale.control,'scale'],[font.control,'font']]){
   control.addEventListener('change',()=>{
@@ -211,7 +251,7 @@
   refreshAssets();refreshContent();
  });
  for(const id of ['preview','previewTitle','assetList'])update.observe(el(id),{childList:true});
- function localize(){labels.forEach(translate=>translate())}
+ function localize(){labels.forEach(translate=>translate());if(dialog.open)clockText()}
  el('uiLanguage').addEventListener('change',localize);
  localize();
 })();

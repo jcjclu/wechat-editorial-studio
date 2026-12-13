@@ -18,9 +18,9 @@ test('a text-only Post ZIP lists all eight handoff documents', () => {
 test('asset paths follow article order, with unplaced images at the end', () => {
   const plan = delivery.build(body, [webp, png, jpeg]);
   assert.deepEqual(delivery.postImages(plan), [
-    { asset: jpeg, path: 'assets/01.jpg', placement: 'placed', order: 1 },
-    { asset: png, path: 'assets/02.png', placement: 'placed', order: 2 },
-    { asset: webp, path: 'assets/03.webp', placement: 'unplaced', order: 3 }
+    { asset: jpeg, path: 'assets/01.jpg', placement: 'placed', order: 1, number: '01', locations: [{side:'after',paragraph:1}] },
+    { asset: png, path: 'assets/02.png', placement: 'placed', order: 2, number: '02', locations: [{side:'before',paragraph:2}] },
+    { asset: webp, path: 'assets/03.webp', placement: 'unplaced', order: 3, number: '03', locations: [] }
   ]);
 });
 

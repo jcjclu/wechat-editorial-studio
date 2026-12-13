@@ -13,6 +13,8 @@
    if(s.locked)fail('Source Lock / 原文已锁定');if(/\r/.test(next))fail('Unsupported newline');
    const d=model(s),c=change(s.body,next,hint,d.blocks.some(b=>b.marks?.length||Object.keys(b.inline||{}).length||b.style||b.role&&b.role!=='body'||d.anchors.some(x=>x.blockId===b.id))),a=d.blocks.map(b=>b.text),z=next.split('\n'),ao=offsets(a),zo=offsets(z),delta=next.length-s.body.length;
    if(next===s.body)return d;
+   if(next===''&&c.exact&&c.start===0&&c.end===s.body.length)
+     return E.command(d,{type:'clear-body'},fresh);
    const at=(pos)=>{let i=ao.length-1;while(i>0&&ao[i]>pos)i--;return i;};
    const i=at(c.start),j=at(c.end);
    if(i===j&&!c.text.includes('\n')){const b=d.blocks[i],n=E.command(d,{type:'replace',id:b.id,start:c.start-ao[i],end:c.end-ao[i],text:c.text},fresh);const updated=n.blocks[i];if(updated.marks?.some(([a,z])=>!S.boundary(updated.text,a)||!S.boundary(updated.text,z)))fail('Formatting would split a grapheme');return n;}
@@ -37,7 +39,9 @@
  function commit(old,nextDoc){
    const projected=E.project(nextDoc),ids=nextDoc.blocks.map(b=>b.id),after={...projected,blockIds:ids};WESDrafts.state(after);WES.render(after.body,after.template,after.roles,after.marks,after.style,after.inlineMarks||{});
    const records=WESVisualAssets.read(),beforePatch=[],afterPatch=[];
-   for(const r of records){const a=nextDoc.anchors.find(x=>x.assetId===r.id);if(!a?.blockId)continue;const line=ids.indexOf(a.blockId);const anchor=V.position(after.body,line,a.side,a.order);const newRec={id:r.id,anchor,placement:`草稿：${active()?.name||''}（${active()?.id||''}）\n在第 ${line+1} 行${a.side==='before'?'前':'后'}插入：${anchor.text.slice(0,160)}`};
+   for(const r of records){const a=nextDoc.anchors.find(x=>x.assetId===r.id);
+     if(a?.reason==='detached'&&r.anchor){beforePatch.push(r);afterPatch.push({id:r.id,anchor:null,placement:''});continue;}
+     if(!a?.blockId)continue;const line=ids.indexOf(a.blockId);const anchor=V.position(after.body,line,a.side,a.order);const newRec={id:r.id,anchor,placement:`草稿：${active()?.name||''}（${active()?.id||''}）\n在第 ${line+1} 行${a.side==='before'?'前':'后'}插入：${anchor.text.slice(0,160)}`};
      if(JSON.stringify(r.anchor)!==JSON.stringify(anchor)){beforePatch.push(r);afterPatch.push(newRec);}}
    // Stale legacy placement is retained, but never silently reattached when text changes.
    for(const r of records){if(r.anchor&&!V.anchorValid(r.anchor,old.body)&&V.anchorValid(r.anchor,after.body)){beforePatch.push(r);afterPatch.push({...r,anchor:{...r.anchor,e1Unresolved:true},placement:r.placement+' · E1 placement needs review'});}}

@@ -15,7 +15,7 @@
  const fields=make('div','manual-crop-fields'),fieldMap={};customRatio.after(fields);const size=make('p','manual-crop-size');fields.append(size);
  function sized(a,r,w,h){const k=target(a);if(k){w=clamp(w,Math.min(1,k),Math.min(a.w-r.x,(a.h-r.y)*k));h=w/k}else{w=clamp(w,1,a.w-r.x);h=clamp(h,1,a.h-r.y)}return {...r,w,h}}
  for(const [k,lab] of [['x','X'],['y','Y'],['w','W'],['h','H']]){const l=make('label'),s=make('span'),i=make('input');s.textContent=lab+' (px)';i.type='number';i.step='1';i.min=k==='x'||k==='y'?'0':'1';i.id='manualCrop-'+k;l.append(s,i);fields.append(l);fieldMap[k]=i;i.addEventListener('change',()=>{const a=source();if(!a)return;const r=ensure(a),v=Math.round(Number(i.value)),kRatio=target(a);if(!Number.isFinite(v)||i.value===''){paint();return}if(k==='x')r.x=clamp(v,0,a.w-r.w);if(k==='y')r.y=clamp(v,0,a.h-r.h);if(k==='w')rect=sized(a,r,v,kRatio?v/kRatio:r.h);if(k==='h')rect=sized(a,r,kRatio?v*kRatio:r.w,v);update(true)})}
- const reset=make('button');reset.type='button';reset.id='manualCropReset';settings.prepend(reset);reset.onclick=()=>{const a=source();if(a){rect=fit(a);key=a.id;geometryMode=modeKey(a);update(true)}};
+ const reset=make('button');reset.type='button';reset.id='manualCropReset';settings.prepend(reset);reset.onclick=()=>WESActionFeedback.after(reset.id,()=>rect,()=>{const a=source();if(a){rect=fit(a);key=a.id;geometryMode=modeKey(a);update(true)}});
  const ratioLabel=ratio.closest('label'),toggle=make('button','crop-mode-toggle');toggle.id='cropModeToggle';toggle.type='button';ratioLabel.after(toggle);toggle.after(reset,el('cropReset'));settings.classList.add('e504-crop-grid');let fixedRatio=ratio.value;free.hidden=true;
  toggle.onclick=()=>{if(ratio.disabled)return;if(ratio.value==='free')ratio.value=fixedRatio;else{fixedRatio=ratio.value;ratio.value='free'}ratio.dispatchEvent(new Event('change',{bubbles:true}))};
  for(const dir of ['nw','n','ne','e','se','s','sw','w']){const h=make('span','manual-handle manual-'+dir);h.dataset.handle=dir;h.setAttribute('aria-hidden','true');box.append(h)}
@@ -61,7 +61,7 @@
   if(!from.length||!cropSnapshot()||list.disabled||gesture)return;
   to.push(currentCrop);currentCrop=from.pop();
   restoringCrop=true;
-  try{outputWidth.value=currentCrop.width;WESLegacyCropRestore(currentCrop)}
+  try{outputWidth.value=currentCrop.width;WESLegacyCropRestore(currentCrop);WESActionFeedback.show(from===cropPast?'cropUndo':'cropRedo',from===cropPast?'undo':'redo')}
   finally{restoringCrop=false;refreshCropHistory()}
  }
  window.WESCropHistoryStart=mode=>{

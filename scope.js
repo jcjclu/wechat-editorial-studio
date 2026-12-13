@@ -4,7 +4,7 @@ const WESScope = (() => {
   const match = /^#workspace=([a-zA-Z0-9_-]{1,100})$/.exec(location.hash);
   const id = match?.[1] || '';
   const key = scope => 'wes.template.p06.preview.workspace.' + scope;
-  const storage = id ? {
+  const backing = id ? {
     getItem(name) {
       const raw = localStorage.getItem(key(id));
       if (raw === null) throw Error('Workspace copy unavailable / 无法读取工作区副本');
@@ -18,6 +18,13 @@ const WESScope = (() => {
   } : {
     getItem: name => localStorage.getItem('wes.template.p06.preview.'+name),
     setItem: (name, value) => localStorage.setItem('wes.template.p06.preview.'+name, value)
+  };
+  const storage = {
+    getItem: backing.getItem,
+    setItem(name, value) {
+      backing.setItem(name,value);
+      document.dispatchEvent(new CustomEvent('wes-workspace-storage-write',{detail:name}));
+    }
   };
   // Changing a workspace hash must reinitialize every controller together.
   addEventListener('hashchange', () => location.reload());

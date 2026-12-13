@@ -57,6 +57,18 @@
  function viewSplit(v){split=v;source.classList.toggle('hidden',!v);preview.classList.remove('hidden');$('wholeText').classList.toggle('hidden',!v);$('rightText').classList.toggle('hidden',v);$('editorContent').classList.toggle('split',v);setPressed('visualtab',!v);setPressed('sourcetab',v);setPressed('editParagraph',!v);setPressed('editWhole',v);if(!v){if(!compact.matches)togglePanel('right',false);rightTab('tabBlock');}}
  window.WESFullTextView=function(v){if(!pendingGuard())return false;viewSplit(v);return true;};
  $('visualtab').onclick=()=>window.WESFullTextView(false);$('sourcetab').onclick=()=>{if(window.WESFullTextView(true)&&innerWidth<1100){togglePanel('left',true);togglePanel('right',true);}};
+ // Only used after an explicit media checklist jump. Leave tablet drawers out of the way.
+ window.WESRevealMediaLine=line=>{
+  if(assetMode)mode(false);
+  if(compact.matches)dismissDrawer();
+  viewSplit(false);
+  select(line);
+  const target=$('preview').querySelector('[data-visual-line="'+line+'"]');
+  if(!target||selected!==line)return;
+  if(!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ };
  // Make the selected paragraph visible on explicit navigation; do not jump on style changes.
  function selectedNode(){return preview.querySelector('#preview .selected');}
  function scrollSelected(){const n=selectedNode();if(!n)return;const a=preview.getBoundingClientRect(),b=n.getBoundingClientRect();if(b.top<a.top+12||b.bottom>a.bottom-12){preview.scrollTop+=b.top-a.top-28;}}
@@ -82,11 +94,17 @@
  };
 
  // Useful status remains visible even with a different workspace or collapsed panel.
- function refreshHeader(){const d=active();$('activeDraftName').textContent=d?'· '+d.name:'';$('activeDraftName').title=d?.name||'';$('workspaceCount').textContent=$('body').value.length+' 字符 · '+$('width').value+'px · 本地工作区';$('storageState').title=$('storageState').textContent;$('status').title=$('status').textContent;$('lock').title=$('lock').textContent;$('lock').setAttribute('aria-label',$('lock').textContent);$('lock').classList.toggle('toolbar-pending',!!locked);}
+ const draftHeading=$('activeDraftName');draftHeading.dataset.wesLiteral='';
+ function refreshHeader(){
+  const name=$('title').value.trim()||active()?.name||'';
+  if(draftHeading.textContent!==name)draftHeading.textContent=name;
+  draftHeading.title=name;$('workspaceCount').textContent=$('body').value.length+' 字符 · '+$('width').value+'px · 本地工作区';$('storageState').title=$('storageState').textContent;$('status').title=$('status').textContent;$('lock').classList.toggle('toolbar-pending',!!locked);}
  const obs=new MutationObserver(refreshHeader);for(const id of ['storageState','status','lockState','draftList'])obs.observe($(id),{childList:true,subtree:true,characterData:true});
- $('body').addEventListener('input',refreshHeader);$('width').addEventListener('change',refreshHeader);$('paraText').addEventListener('input',()=>{$('applyText').disabled=!!locked||selected<0||$('paraText').value===(WES.bodyLines($('body').value)[selected]??'');});
+ $('body').addEventListener('input',refreshHeader);$('title').addEventListener('input',refreshHeader);$('width').addEventListener('change',refreshHeader);$('paraText').addEventListener('input',()=>{$('applyText').disabled=!!locked||selected<0||$('paraText').value===(WES.bodyLines($('body').value)[selected]??'');});
  // Native tooltip on hover; all compact controls have names. Keep dangerous actions textual.
- document.querySelectorAll('button').forEach(b=>{if(!b.title&&b.textContent.trim())b.title=b.textContent.trim();});
+ document.querySelectorAll('button').forEach(b=>{
+  if(!b.title&&!b.closest('[data-wes-literal]')&&b.textContent.trim())b.title=b.textContent.trim();
+ });
  const more=$('moreMenu');more.addEventListener('click',e=>{if(e.target.closest('button'))more.open=false;});document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false;});
  // Existing text handlers own their history; dropdowns/non-text controls use document history.
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){more.open=false;return;}if(e.defaultPrevented||e.isComposing||e.keyCode===229||window.WESE1b?.isComposing()||!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase(),t=e.target,editing=t.isContentEditable||t.closest?.('textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=color]):not([type=range])');let id;if(k==='s')id='saveDraft';else if(k==='o')id='importDraft';else if((k==='z'||k==='y'&&!e.metaKey&&!e.shiftKey)&&!editing&&!document.querySelector('dialog[open],.wes-color-popover')&&!work.classList.contains('assets-mode'))id=k==='y'||e.shiftKey?'redo':'undo';else if(k==='b'&&t===$('paraText'))id='boldMark';if(id){e.preventDefault();$(id).click();}});

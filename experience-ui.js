@@ -2,18 +2,86 @@
 (()=>{
  const el=id=>document.getElementById(id);
  const tr=(zh,en,fr)=>({zh,en,fr}[WESLocale.language]||zh);
- const make=(tag,cls)=>{const node=document.createElement(tag);node.className=cls;node.dataset.wesLiteral='';return node};
+ const make=(tag,cls)=>{const node=document.createElement(tag);node.className=cls;return node};
  const group=document.createElement('div');
  group.className='wes-verify-actions';group.setAttribute('role','group');
  const protect=el('lock');
  protect.before(group);
  group.append(protect,el('navQA'),el('wesDeliveryOpen'),el('copy'),el('moreMenu'));
+ const brand=document.querySelector('.brandrow');
+ const identity=make('div','wes-header-identity');
+ const product=brand.querySelector('h1'),badge=brand.querySelector('.version');
+ product.before(identity);
+ identity.append(product,el('activeDraftName'));
+ badge.hidden=true;badge.removeAttribute('tabindex');
  const utilities=make('div','wes-header-utilities');
  const backup=el('workspaceTools');
- backup.before(utilities);utilities.append(backup,el('wesSettingsButton'));
- const saveSlot=document.createElement('div');saveSlot.className='wes-save-status-slot';
- el('historyMenu').after(saveSlot);saveSlot.append(el('storageState'));
+ brand.append(utilities);
+ utilities.append(el('storageState'),el('gettingStarted'),backup,el('wesSettingsButton'));
+ const draftControls=el('saveDraft').closest('.commandgroup');
+ draftControls.classList.add('wes-draft-commands');
+ const authorActions=make('div','wes-author-actions');
+ authorActions.setAttribute('role','group');
+ draftControls.before(authorActions);
+ draftControls.append(el('historyMenu'));
+ const studio=make('div','wes-workshop-actions commandgroup');
+ studio.append(el('openCanvasStudio'));
+ const revisionControls=el('undo').closest('.commandgroup');
+ authorActions.append(draftControls,studio,revisionControls);
  el('rail').prepend(el('toggleLeft'));
+
+ const more=el('moreMenu'),moreTrigger=more.querySelector('summary');
+ const overflow=make('div','wes-command-overflow');
+ const menuSection=()=>{
+  const section=make('section','wes-delivery-group');
+  const heading=make('h3','wes-delivery-heading');
+  heading.dataset.wesLiteral='';
+  section.append(heading);overflow.append(section);
+  return {section,heading};
+ };
+ const overflowEditing=menuSection(),overflowDelivery=menuSection();
+ more.querySelector('.menu').prepend(overflow);
+ const narrow=matchMedia('(max-width: 679px)');
+ const editingCommands=['openCanvasStudio','undo','redo','articleOperationHistory'].map(el);
+ const deliveryCommands=['lock','navQA','wesDeliveryOpen'].map(el);
+ const editingLabels=[
+  ['撤销','Undo','Annuler'],['重做','Redo','Rétablir'],['操作记录','Operation log','Journal des actions']
+ ];
+ let menuCommand=null;
+ more.addEventListener('click',event=>{
+  const command=event.target.closest('.wes-command-overflow button');
+  if(!command||command.disabled)return;
+  menuCommand=command;
+  queueMicrotask(()=>{
+   if(document.querySelector('dialog[open]'))return;
+   menuCommand=null;
+   moreTrigger.focus({preventScroll:true});
+  });
+ },true);
+ document.addEventListener('close',()=>{
+  if(!menuCommand)return;
+  queueMicrotask(()=>{
+   if(document.querySelector('dialog[open]'))return;
+   const target=menuCommand?.getClientRects().length?menuCommand:moreTrigger;
+   menuCommand=null;
+   target.focus({preventScroll:true});
+  });
+ },true);
+ function fitCommandbar(){
+  const focus=document.activeElement;
+  const moved=[...editingCommands,...deliveryCommands].includes(focus);
+  if(narrow.matches){
+   overflowEditing.section.append(...editingCommands);
+   overflowDelivery.section.append(...deliveryCommands);
+  }else{
+   studio.append(editingCommands[0]);revisionControls.prepend(...editingCommands.slice(1));
+   group.prepend(...deliveryCommands);
+  }
+  overflow.hidden=!narrow.matches;
+  if(moved)(focus.getClientRects().length?focus:moreTrigger).focus({preventScroll:true});
+ }
+ narrow.addEventListener('change',fitCommandbar);
+ fitCommandbar();
 
  const editorbar=document.querySelector('.editorbar');
  const editViews=make('div','wes-editor-views'),previewTools=make('div','wes-preview-tools');
@@ -24,9 +92,33 @@
  const widthControl=make('div','wes-preview-width');
  widthControl.append(widthLabel,width);
  modes.append(el('visualtab'),el('sourcetab'));
- editViews.append(modes,el('visualInsert'));
+ editViews.append(meta,modes,el('galleryAdd'),el('visualInsert'));
  previewTools.append(el('jointPreview'),el('openMobilePreview'),widthControl);
- editorbar.prepend(meta);editorbar.append(editViews,previewTools);
+ const previewMore=make('details','wes-preview-more');
+ const previewMoreTrigger=make('summary','wes-tool-control');
+ previewMoreTrigger.append(WESIcons.create('more',18));
+ const previewMoreMenu=make('div','wes-preview-more-menu');previewMoreMenu.id='wesPreviewMoreMenu';
+ previewMoreTrigger.setAttribute('aria-controls',previewMoreMenu.id);
+ previewMore.append(previewMoreTrigger,previewMoreMenu);previewMore.hidden=true;
+ previewTools.append(previewMore);
+ editorbar.append(editViews,previewTools);
+ function fitPreviewBar(){
+  const narrow=editorbar.clientWidth<410;
+  if(narrow===!previewMore.hidden)return;
+  const moved=[el('visualInsert'),el('jointPreview'),widthControl];
+  const focus=document.activeElement,wasInMenu=previewMore.contains(focus);
+  previewMore.open=false;previewMore.hidden=!narrow;
+  if(narrow)previewMoreMenu.append(...moved);
+  else{editViews.append(moved[0]);previewTools.prepend(moved[1]);previewMore.before(moved[2]);}
+  if(narrow&&moved.some(node=>node.contains(focus)))previewMoreTrigger.focus({preventScroll:true});
+  if(!narrow&&wasInMenu)(focus.getClientRects().length?focus:el('openMobilePreview')).focus({preventScroll:true});
+ }
+ new ResizeObserver(fitPreviewBar).observe(editorbar);fitPreviewBar();
+ previewMore.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!previewMore.open)return;
+  event.preventDefault();event.stopPropagation();previewMore.open=false;previewMoreTrigger.focus();
+ });
+ document.addEventListener('pointerdown',event=>{if(previewMore.open&&!previewMore.contains(event.target)&&!event.target.closest('dialog[open]'))previewMore.open=false});
  meta.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.isComposing||!meta.open)return;
   event.preventDefault();event.stopPropagation();meta.open=false;metaTrigger.focus();
@@ -65,22 +157,33 @@
  const toolLabels=[
   ['visualtab','layout',['排版','Layout','Mise en page']],
   ['sourcetab','text',['全文','Full text','Texte intégral']],
-  ['visualInsert','image',['插入图片','Insert image','Insérer une image']],
+  ['visualInsert','imagePlus',['插入图片','Insert image','Insérer une image']],
   ['jointPreview','compare',['图文预览','Preview with images','Aperçu avec images'],true],
   ['openMobilePreview','phone',['手机预览','Phone preview','Aperçu mobile'],true],
-  ['openCanvasStudio','image',['视觉工作台','Visual Studio','Studio visuel'],true],
+  ['openCanvasStudio','artboard',['视觉工作台','Visual Studio','Studio visuel'],true],
  ];
+ const ruleControls=make('div','wes-paragraph-divider-actions');
+ const paragraphGrid=el('styleBlockReset').parentElement;
+ paragraphGrid.classList.add('wes-paragraph-grid');
+ paragraphGrid.append(ruleControls);
+ for(const id of ['styleBlockReset','copySelected','addRule','removeRule'])el(id).classList.remove('iconbtn');
+ ruleControls.append(el('addRule'),el('removeRule'));
  function toolLabel(node,icon,words,compact=false){
   const name=tr(...words);
   let label=node.querySelector(':scope > .wes-tool-label');
   if(!label){
    label=make('span','wes-tool-label');
+   label.dataset.wesLiteral='';
    node.replaceChildren(WESIcons.create(icon,16),label);
   }
   label.textContent=name;node.title=name;node.setAttribute('aria-label',name);
-  node.dataset.wesLiteral='';node.dataset.wesTooltip=name;
+  node.dataset.wesLiteral='';
   node.classList.add('wes-tool-control');
   if(compact)node.classList.add('wes-tool-compact');
+ }
+ function actionName(control,name){
+  control.title=name;
+  control.setAttribute('aria-label',name);
  }
  function glyph(node,icon,words){
   const name=tr(...words);
@@ -88,9 +191,6 @@
   node.title=name;node.setAttribute('aria-label',name);
   node.dataset.wesLiteral='';
  }
-
- const profile=el('qaProfileControl');
- el('qaIntro').after(profile);
 
  const assets=el('visualAssets');
  const assetTitle=assets.querySelector('h2'),assetHelp=assets.querySelector(':scope > .hint');
@@ -136,10 +236,49 @@
  direct.setAttribute('aria-describedby','directHint');
 
  function localize(){
+  authorActions.setAttribute('aria-label',tr('草稿与编辑工具','Draft and editing tools','Brouillon et outils d’édition'));
   group.setAttribute('aria-label',tr('核对和交付','Verify and deliver','Vérifier et livrer'));
+  overflowEditing.heading.textContent=tr('编辑','Edit','Édition');
+  overflowDelivery.heading.textContent=tr('核对与交付','Review and deliver','Vérification et livraison');
+  actionName(el('newDraft'),tr('新建草稿','New draft','Nouveau brouillon'));
+  actionName(el('importDraft'),tr('导入 JSON 草稿或备份（Ctrl/Cmd+O）','Import draft or backup JSON (Ctrl/Cmd+O)','Importer un brouillon ou une sauvegarde JSON (Ctrl/Cmd+O)'));
+  actionName(el('exportLibrary'),tr('备份整个草稿库','Back up all drafts','Sauvegarder tous les brouillons'));
+  actionName(el('ct'),tr('复制标题','Copy title','Copier le titre'));
+  actionName(el('cd'),tr('复制摘要','Copy summary','Copier le résumé'));
+  el('tabBlock').title=tr('当前段落','Paragraph','Paragraphe');
+  el('tabGlobal').title=tr('整篇样式','Article style','Style de l’article');
+  editingCommands.slice(1).forEach((control,i)=>{
+   let label=control.querySelector('.wes-command-label');
+   if(!label){label=make('span','wes-command-label');label.dataset.wesLiteral='';control.append(label);}
+   label.textContent=tr(...editingLabels[i]);
+  });
+  actionName(el('undo'),tr('撤销（Ctrl/Cmd+Z）','Undo (Ctrl/Cmd+Z)','Annuler (Ctrl/Cmd+Z)'));
+  actionName(el('redo'),tr('重做（Ctrl/Cmd+Shift+Z 或 Ctrl+Y）','Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)','Rétablir (Ctrl/Cmd+Maj+Z ou Ctrl+Y)'));
   editViews.setAttribute('aria-label',tr('编辑视图与插入','Editing views and insert','Vues d’édition et insertion'));
   previewTools.setAttribute('aria-label',tr('预览','Preview','Aperçu'));
   for(const [id,icon,words,compact] of toolLabels)toolLabel(el(id),icon,words,compact);
+  toolLabel(el('galleryAdd'),'galleryStack',['插入图集','Insert gallery','Insérer une galerie'],true);
+  actionName(previewMoreTrigger,tr('更多编辑与预览操作','More editing and preview actions','Autres actions d’édition et d’aperçu'));
+  for(const [id,icon,short,full] of [
+   ['gptImport','import',['导入','Import','Importer'],['导入内容','Import content','Importer du contenu']],
+   ['navQA','check',['预检','Checks','Contrôle'],['发布前检查','Pre-publication checks','Contrôle avant publication']],
+   ['copy','copy',['复制正文','Copy','Copier'],['复制排版正文','Copy formatted body','Copier le texte mis en forme']]
+  ]){
+   const control=el(id);toolLabel(control,icon,short);
+   const label=tr(...full);
+   control.title=label;control.setAttribute('aria-label',label);
+  }
+  for(const [id,icon,short,full] of [
+   ['styleBlockReset','reset',['重置样式','Reset style','Réinitialiser'],['恢复当前段落默认样式','Reset this paragraph to its default style','Rétablir le style initial de ce paragraphe']],
+   ['copySelected','copy',['复制段落','Copy text','Copier le texte'],['复制当前段落富文本','Copy this paragraph with formatting','Copier ce paragraphe avec sa mise en forme']],
+   ['addRule','rule',['添加分隔线','Add divider','Ajouter un trait'],['添加段后分隔线','Add a divider after this paragraph','Ajouter un trait après ce paragraphe']],
+   ['removeRule','removeRule',['移除分隔线','Remove divider','Retirer le trait'],['移除段后分隔线','Remove the divider after this paragraph','Retirer le trait après ce paragraphe']]
+  ]){
+   const control=el(id);
+   toolLabel(control,icon,short);
+   const label=tr(...full);
+   control.title=label;control.setAttribute('aria-label',label);
+  }
   toolLabel(metaTrigger,'list',['文章信息','Article details','Détails de l’article']);
   metaTrigger.title=tr('编辑标题与摘要','Edit title and summary','Modifier le titre et le résumé');
   const widthName=WESLocale.text('预览宽度');

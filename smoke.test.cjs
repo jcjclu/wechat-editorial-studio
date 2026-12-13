@@ -12,14 +12,21 @@ test('editable and exported text retains the draft source', () => {
 
 test('publication checks require a source lock for locked-source mode', () => {
   const state = { title:'Fictional article', digest:'', body:'A test paragraph', locked:null, template:'standard' };
-  const blocked = qa.evaluate({ state, mode:'locked-pr', collection:'' });
+  const blocked = qa.evaluate({ state, mode:'locked-pr' });
   assert.equal(blocked.exportReady, false);
   const locked = { ...state, locked:{ title:state.title, digest:state.digest, body:state.body } };
-  assert.equal(qa.evaluate({ state:locked, mode:'locked-pr', collection:'' }).exportReady, true);
+  assert.equal(qa.evaluate({ state:locked, mode:'locked-pr' }).exportReady, true);
 });
 
-test('generic and organization profiles use different collection rules', () => {
-  const state = { title:'示例线上研讨会', digest:'', template:'standard' };
-  assert.equal(qa.recommend(state).collection, '');
-  assert.equal(qa.recommend(state, 'organization').collection, '活动与研讨会');
+test('public QA completes with the five generic checks and ignores legacy collection data', () => {
+  const state = { title:'Fictional webinar', digest:'Summary', body:'A test paragraph', locked:null, template:'standard' };
+  const mode = qa.recommendMode(state);
+  assert.equal(mode, 'standard');
+  const checks = {source:true, assets:true, links:true, approval:true, mobile:true, collection:false};
+  const report = qa.report({state, mode, checks, collection:'Legacy collection', brand:'organization'});
+  assert.equal(report.publishReady, true);
+  assert.equal(report.total, 5);
+  assert.deepEqual(report.checks.map(check=>check.id).sort(), ['approval','assets','links','mobile','source']);
+  for (const key of ['collection','profile','publishBlocks']) assert.equal(Object.hasOwn(report,key),false);
+  assert.deepEqual(qa.evaluate({state, mode, checks:{...checks,mobile:false}}).publishMissing.map(check=>check.id),['mobile']);
 });
